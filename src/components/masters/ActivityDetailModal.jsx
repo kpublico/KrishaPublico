@@ -14,7 +14,8 @@ import {
 
 function formatDate(dateStr) {
   if (!dateStr) return '—';
-  const parsed = new Date(`${dateStr}T00:00:00`);
+  const ymd = String(dateStr).slice(0, 10);
+  const parsed = new Date(`${ymd}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return dateStr;
   return parsed.toLocaleDateString('en-US', {
     year: 'numeric',
@@ -175,14 +176,16 @@ export function ActivityDetailModal({
           )}
 
           {/* Description */}
-          <div className="space-y-2">
-            <h4 className="font-ui text-xs uppercase tracking-[0.18em] text-[var(--accent-deep)] font-semibold">
-              Activity Overview
-            </h4>
-            <p className="text-sm sm:text-[15.5px] leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
-              {activity.description}
-            </p>
-          </div>
+          {activity.description && (
+            <div className="space-y-2">
+              <h4 className="font-ui text-xs uppercase tracking-[0.18em] text-[var(--accent-deep)] font-semibold">
+                Activity Overview
+              </h4>
+              <p className="text-sm sm:text-[15.5px] leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
+                {activity.description}
+              </p>
+            </div>
+          )}
 
           {/* Attached Documents */}
           {documents.length > 0 && (

@@ -146,11 +146,7 @@ export function ContactSection() {
               <div>
                 <h3 className="font-display text-xl font-bold text-[#F4F6F8]">Direct Channels</h3>
                 <p className="mt-1.5 text-sm text-[#C7D0DA] leading-relaxed">
-                  All contact details below use editable placeholders in{' '}
-                  <code className="font-ui text-xs text-[#8FA8C3] underline decoration-[#8FA8C3]/60">
-                    src/data/portfolioData.js
-                  </code>{' '}
-                  until updated with your official profiles.
+                  Reach out directly via email or connect through any of my social profiles below.
                 </p>
               </div>
 
@@ -162,7 +158,7 @@ export function ContactSection() {
                   </div>
                   <div className="min-w-0">
                     <p className="font-ui text-[11px] uppercase tracking-wider text-[#8FA8C3]">
-                      Email Address (Placeholder)
+                      Email Address
                     </p>
                     <a
                       href={`mailto:${siteConfig.contact.emailPlaceholder}`}
@@ -192,7 +188,7 @@ export function ContactSection() {
               {/* Social Profiles */}
               <div className="pt-2">
                 <p className="font-ui text-[11px] uppercase tracking-wider text-[#8FA8C3] mb-3">
-                  Social Profiles (Editable Placeholders)
+                  Social Profiles
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
                   {siteConfig.contact.socials

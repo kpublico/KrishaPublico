@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Download,
   MapPin,
-  Sparkles,
   User,
 } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
@@ -188,18 +187,6 @@ export function Hero() {
                     </div>
                   )}
 
-                  {/* Bottom Tagline Strip inside Frame */}
-                  <div className="absolute bottom-3 inset-x-3 rounded-xl bg-[#1C3048]/95 border border-[#8FA8C3]/30 px-4 py-2.5 flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-[10px] font-ui uppercase tracking-[0.16em] text-[#8FA8C3]">
-                        Personal Identity
-                      </p>
-                      <p className="text-xs text-[#F4F6F8] font-medium">
-                        {siteConfig.brand.personalTagline}
-                      </p>
-                    </div>
-                    <Sparkles className="w-4 h-4 text-[#8FA8C3] shrink-0" />
-                  </div>
                 </div>
               </div>
             </div>

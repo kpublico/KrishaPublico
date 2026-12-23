@@ -39,12 +39,11 @@ export const siteConfig = {
   ],
 
   /**
-   * Editable Contact & Social Placeholders
-   * Replace these placeholder values with your actual details before deployment.
+   * Contact & Social Profiles
    */
   contact: {
-    emailPlaceholder: 'your.email@example.com',
-    isEmailPlaceholder: true,
+    emailPlaceholder: 'publicokrisha5@gmail.com',
+    isEmailPlaceholder: false,
     // Optional: Set your Formspree or Web3Forms endpoint here (or via VITE_CONTACT_ENDPOINT in .env)
     // Example Formspree: 'https://formspree.io/f/yourFormId'
     formEndpoint: import.meta.env.VITE_CONTACT_ENDPOINT || '',
@@ -52,30 +51,37 @@ export const siteConfig = {
       {
         id: 'email',
         label: 'Email',
-        handle: 'your.email@example.com (Editable Placeholder)',
-        href: 'mailto:your.email@example.com',
-        isPlaceholder: true,
+        handle: 'publicokrisha5@gmail.com',
+        href: 'mailto:publicokrisha5@gmail.com',
+        isPlaceholder: false,
       },
       {
         id: 'facebook',
         label: 'Facebook',
-        handle: 'facebook.com/your-profile',
-        href: 'https://facebook.com/',
-        isPlaceholder: true,
+        handle: 'Krisha Arellano Publico',
+        href: 'https://www.facebook.com/share/1GS26KpHbJ/',
+        isPlaceholder: false,
       },
       {
         id: 'linkedin',
         label: 'LinkedIn',
-        handle: 'linkedin.com/in/your-profile',
-        href: 'https://linkedin.com/',
-        isPlaceholder: true,
+        handle: 'Krisha Publico',
+        href: 'https://www.linkedin.com/in/krisha-publico-8b9298458',
+        isPlaceholder: false,
       },
       {
         id: 'github',
         label: 'GitHub',
-        handle: 'github.com/your-username',
-        href: 'https://github.com/',
-        isPlaceholder: true,
+        handle: 'kpublico',
+        href: 'https://github.com/kpublico',
+        isPlaceholder: false,
+      },
+      {
+        id: 'instagram',
+        label: 'Instagram',
+        handle: '@krshqtie',
+        href: 'https://www.instagram.com/krshqtie?dmpr=NHdxaG15MThibHpo',
+        isPlaceholder: false,
       },
     ],
   },
@@ -146,6 +152,51 @@ export const siteConfig = {
         'Magna Cum Laude Graduate',
         'Batch Valedictorian',
         'Best Research Paper – CSU IT Uniwide',
+      ],
+    },
+    {
+      id: 'shs',
+      degree: 'Senior High School – STEM Strand',
+      status: 'Graduated July 2022',
+      institution: 'Camalaniugan National High School – Dugo, Camalaniugan, Cagayan',
+      period: 'July 2022',
+      isCurrent: false,
+      summary:
+        'Completed the Science, Technology, Engineering, and Mathematics (STEM) strand with top academic and leadership distinctions.',
+      highlights: [
+        'With Highest Honors',
+        'Batch Valedictorian',
+        'Academic Excellence Award',
+        'Leadership Excellence Award',
+      ],
+    },
+    {
+      id: 'jhs',
+      degree: 'High School – Science Class',
+      status: 'Graduated March 2020',
+      institution: 'Camalaniugan National High School – Dugo, Camalaniugan, Cagayan',
+      period: 'March 2020',
+      isCurrent: false,
+      summary:
+        'Completed the Junior High School Science Class program with consistent academic honors.',
+      highlights: [
+        'With High Honors',
+        'Consistent Honor Student',
+      ],
+    },
+    {
+      id: 'elementary',
+      degree: 'Elementary',
+      status: 'Graduated April 2016',
+      institution: 'Catotoran Elementary School – Catotoran, Camalaniugan, Cagayan',
+      period: 'April 2016',
+      isCurrent: false,
+      summary:
+        'Completed primary education with academic and student leadership recognitions.',
+      highlights: [
+        'Salutatorian',
+        'Leadership Award',
+        'Member of the Supreme Pupil Government',
       ],
     },
   ],

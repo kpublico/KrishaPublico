@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS `activities` (
   `category_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NOT NULL,
   `title` VARCHAR(255) NOT NULL,
-  `description` TEXT NOT NULL,
+  `description` TEXT NULL,
   `subject_name` VARCHAR(150) NOT NULL,
   `activity_date` DATE NOT NULL,
   `external_link` VARCHAR(500) NULL DEFAULT NULL,

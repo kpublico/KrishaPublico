@@ -9,6 +9,18 @@ import {
 
 const router = express.Router();
 
+function normalizeDate(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return raw;
+  const year = parsed.getFullYear();
+  const month = String(parsed.getMonth() + 1).padStart(2, '0');
+  const day = String(parsed.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function isValidUrlOrEmpty(value) {
   if (!value) return true;
   try {
@@ -173,15 +185,15 @@ router.post('/', requireAdmin, async (req, res, next) => {
     const title = String(req.body?.title || '').trim();
     const description = String(req.body?.description || '').trim();
     const subjectName = String(req.body?.subject_name || '').trim();
-    const activityDate = String(req.body?.activity_date || '').trim();
+    const activityDate = normalizeDate(req.body?.activity_date);
     const categoryId = Number(req.body?.category_id);
     const externalLink = String(req.body?.external_link || '').trim() || null;
     const status = req.body?.status === 'draft' ? 'draft' : 'published';
 
-    if (!title || !description || !subjectName || !activityDate || !Number.isInteger(categoryId)) {
+    if (!title || !subjectName || !activityDate || !Number.isInteger(categoryId)) {
       uploadedFiles.forEach((f) => removeFileIfExists(toPublicPath(f)));
       return res.status(400).json({
-        error: 'Title, category, description, subject/course, and activity date are required.',
+        error: 'Title, category, subject/course, and activity date are required.',
       });
     }
 
@@ -288,7 +300,7 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
     const title = String(req.body?.title || '').trim();
     const description = String(req.body?.description || '').trim();
     const subjectName = String(req.body?.subject_name || '').trim();
-    const activityDate = String(req.body?.activity_date || '').trim();
+    const activityDate = normalizeDate(req.body?.activity_date);
     const categoryId = Number(req.body?.category_id);
     const externalLink = String(req.body?.external_link || '').trim() || null;
     const status = req.body?.status === 'draft' ? 'draft' : 'published';
@@ -305,10 +317,10 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
       }
     }
 
-    if (!title || !description || !subjectName || !activityDate || !Number.isInteger(categoryId)) {
+    if (!title || !subjectName || !activityDate || !Number.isInteger(categoryId)) {
       uploadedFiles.forEach((f) => removeFileIfExists(toPublicPath(f)));
       return res.status(400).json({
-        error: 'Title, category, description, subject/course, and activity date are required.',
+        error: 'Title, category, subject/course, and activity date are required.',
       });
     }
 

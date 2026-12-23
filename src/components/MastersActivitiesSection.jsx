@@ -30,7 +30,8 @@ import { ActivityFormModal } from './masters/ActivityFormModal';
 
 function formatShortDate(dateStr) {
   if (!dateStr) return '—';
-  const parsed = new Date(`${dateStr}T00:00:00`);
+  const ymd = String(dateStr).slice(0, 10);
+  const parsed = new Date(`${ymd}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return dateStr;
   return parsed.toLocaleDateString('en-US', {
     year: 'numeric',
@@ -440,9 +441,11 @@ export function MastersActivitiesSection() {
                           {activity.title}
                         </h3>
 
-                        <p className="text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-3">
-                          {activity.description}
-                        </p>
+                        {activity.description && (
+                          <p className="text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-3">
+                            {activity.description}
+                          </p>
+                        )}
                       </div>
 
                       {/* Actions */}

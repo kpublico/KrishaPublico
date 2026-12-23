@@ -7,6 +7,7 @@ import { UPLOADS_ROOT } from './middleware/upload.js';
 import authRoutes from './routes/auth.js';
 import categoryRoutes from './routes/categories.js';
 import activityRoutes from './routes/activities.js';
+import projectRoutes from './routes/projects.js';
 
 dotenv.config();
 
@@ -55,6 +56,7 @@ app.get('/api/health', async (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/activities', activityRoutes);
+app.use('/api/projects', projectRoutes);
 
 // 404 handler for API routes
 app.use('/api', (_req, res) => {

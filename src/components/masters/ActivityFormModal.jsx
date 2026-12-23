@@ -55,7 +55,9 @@ export function ActivityFormModal({
       setTitle(editingActivity.title || '');
       setCategoryId(String(editingActivity.category_id || ''));
       setSubjectName(editingActivity.subject_name || '');
-      setActivityDate(editingActivity.activity_date || '');
+      setActivityDate(
+        editingActivity.activity_date ? String(editingActivity.activity_date).slice(0, 10) : ''
+      );
       setDescription(editingActivity.description || '');
       setExternalLink(editingActivity.external_link || '');
       setStatus(editingActivity.status === 'draft' ? 'draft' : 'published');
@@ -156,8 +158,8 @@ export function ActivityFormModal({
     e.preventDefault();
     setError('');
 
-    if (!title.trim() || !categoryId || !subjectName.trim() || !activityDate || !description.trim()) {
-      setError('Please complete all required fields: title, category, course, date, and description.');
+    if (!title.trim() || !categoryId || !subjectName.trim() || !activityDate) {
+      setError('Please complete all required fields: title, category, course, and date.');
       return;
     }
 
@@ -328,12 +330,24 @@ export function ActivityFormModal({
           </div>
 
           <div>
-            <label
-              htmlFor="act-description"
-              className="block text-xs font-ui uppercase tracking-wider text-[var(--text-secondary)] font-semibold mb-1.5"
-            >
-              Description *
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label
+                htmlFor="act-description"
+                className="block text-xs font-ui uppercase tracking-wider text-[var(--text-secondary)] font-semibold"
+              >
+                Description (Optional)
+              </label>
+              {description && (
+                <button
+                  type="button"
+                  onClick={() => setDescription('')}
+                  className="inline-flex items-center gap-1 text-[11px] font-ui font-semibold text-[var(--accent-deep)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>Clear description</span>
+                </button>
+              )}
+            </div>
             <textarea
               id="act-description"
               rows={4}
