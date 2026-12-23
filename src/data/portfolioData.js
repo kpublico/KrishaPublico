@@ -17,9 +17,9 @@ export const siteConfig = {
       'IT professional, software developer, part-time college faculty member at Cagayan State University – Aparri, researcher, and Master of Science in Information Technology student dedicated to crafting purposeful systems that elevate communities and learning.',
     // Place your actual portrait at: public/images/profile.jpg
     // Then update profileImage below to '/images/profile.jpg'
-    profileImage: '/images/profile.jpg',
+    profileImage: './images/profile.jpg',
     // Downloadable CV placed at: public/Krisha-Arellano-Publico-CV.pdf
-    cvPath: '/Krisha-Arellano-Publico-CV.pdf',
+    cvPath: './Krisha-Arellano-Publico-CV.pdf',
     cvDownloadName: 'Krisha-Arellano-Publico-CV.pdf',
     location: 'Aparri, Cagayan, Philippines',
     affiliation: 'Cagayan State University – Aparri',
@@ -285,7 +285,7 @@ export const siteConfig = {
         'A web-based mobile-responsive agricultural platform designed to support rice farmers in Aparri, Cagayan through digital farm management, agricultural information, market price monitoring, weather information, and AI-assisted agricultural inquiries.',
       impactContext: 'Built to empower local rice farming communities in Aparri, Cagayan.',
       technologies: ['Laravel', 'PHP', 'MySQL', 'JavaScript', 'HTML', 'CSS'],
-      coverImage: '/images/projects/mannalonapp-preview.jpg',
+      coverImage: './images/projects/mannalonapp-preview.jpg',
       coverCaption: 'Concept UI Preview — Replace with actual MannalonApp screenshots in public/images/projects/',
       features: [
         'Digital farm management workflows tailored for rice production cycles',
@@ -300,7 +300,7 @@ export const siteConfig = {
           id: 'm-1',
           title: 'Dashboard & Farm Overview',
           caption: 'Add actual screenshot: public/images/projects/mannalonapp-dashboard.png',
-          image: '/images/projects/mannalonapp-preview.jpg',
+          image: './images/projects/mannalonapp-preview.jpg',
           isPreviewArt: true,
         },
         {
@@ -334,7 +334,7 @@ export const siteConfig = {
       impactContext:
         'Designed for structured ecological tracking and sustainable urban/environmental tree stewardship.',
       technologies: ['Flutter', 'Firebase', 'Dart'],
-      coverImage: '/images/projects/treesure-preview.jpg',
+      coverImage: './images/projects/treesure-preview.jpg',
       coverCaption: 'Concept UI Preview — Replace with actual TreeSure screenshots in public/images/projects/',
       features: [
         'Structured digital tree inventory logging and catalog management',
@@ -349,7 +349,7 @@ export const siteConfig = {
           id: 't-1',
           title: 'Mobile App Map & Species Card',
           caption: 'Add actual screenshot: public/images/projects/treesure-map.png',
-          image: '/images/projects/treesure-preview.jpg',
+          image: './images/projects/treesure-preview.jpg',
           isPreviewArt: true,
         },
         {
