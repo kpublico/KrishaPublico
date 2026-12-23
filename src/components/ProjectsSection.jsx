@@ -255,6 +255,7 @@ function ProjectCard({
 export function ProjectsSection() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [staticMode, setStaticMode] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -290,9 +291,11 @@ export function ProjectsSection() {
     try {
       const data = await fetchProjects();
       setProjects(data.projects || []);
+      setStaticMode(false);
     } catch {
       // Graceful static fallback when backend is offline
       setProjects(siteConfig.projects.map(normalizeStaticProject));
+      setStaticMode(true);
     } finally {
       setLoading(false);
     }
@@ -369,40 +372,42 @@ export function ProjectsSection() {
             description="Explore published academic, personal, and professional software projects — complete with live previews, source code repositories, and downloadable archives."
           />
 
-          <div className="flex flex-wrap items-center gap-2.5 lg:mb-14">
-            {isAdmin ? (
-              <>
+          {!staticMode && (
+            <div className="flex flex-wrap items-center gap-2.5 lg:mb-14">
+              {isAdmin ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingProject(null);
+                      setFormOpen(true);
+                    }}
+                    className="btn-steel inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add Project</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl navy-card text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5 text-[var(--accent-deep)]" />
+                    <span>Sign Out</span>
+                  </button>
+                </>
+              ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    setEditingProject(null);
-                    setFormOpen(true);
-                  }}
-                  className="btn-steel inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+                  onClick={() => setLoginOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl navy-card navy-card-interactive text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Project</span>
+                  <Lock className="w-3.5 h-3.5 text-[var(--steel-blue)]" />
+                  <span>Manage Projects</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl navy-card text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5 text-[var(--accent-deep)]" />
-                  <span>Sign Out</span>
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setLoginOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl navy-card navy-card-interactive text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
-              >
-                <Lock className="w-3.5 h-3.5 text-[var(--steel-blue)]" />
-                <span>Manage Projects</span>
-              </button>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
 
         {toast && (

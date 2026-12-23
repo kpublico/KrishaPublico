@@ -45,6 +45,8 @@ export function MastersActivitiesSection() {
   const [activities, setActivities] = useState([]);
   const [years, setYears] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [staticMode, setStaticMode] = useState(false);
+  const [snapshotActivities, setSnapshotActivities] = useState([]);
   const [apiOffline, setApiOffline] = useState(false);
 
   // Filters
@@ -112,14 +114,53 @@ export function MastersActivitiesSection() {
       });
       setActivities(data.activities || []);
       setYears(data.years || []);
+      setStaticMode(false);
       setApiOffline(false);
     } catch {
-      setApiOffline(true);
-      setActivities([]);
+      // Static fallback (e.g., GitHub Pages) using exported snapshot
+      try {
+        let baseActivities = snapshotActivities;
+        if (baseActivities.length === 0) {
+          const snapRes = await fetch('./data/masters-snapshot.json');
+          if (!snapRes.ok) throw new Error('No snapshot');
+          const snap = await snapRes.json();
+          baseActivities = snap.activities || [];
+          setSnapshotActivities(baseActivities);
+          setCategories(snap.categories || []);
+          setYears(snap.years || []);
+        }
+
+        const q = debouncedSearch.toLowerCase();
+        const filtered = baseActivities
+          .filter((a) => {
+            if (selectedCategory !== 'all' && String(a.category_id) !== String(selectedCategory)) {
+              return false;
+            }
+            if (selectedYear !== 'all' && String(a.activity_date || '').slice(0, 4) !== String(selectedYear)) {
+              return false;
+            }
+            if (q) {
+              const hay = `${a.title || ''} ${a.description || ''} ${a.subject_name || ''} ${a.category_name || ''}`.toLowerCase();
+              return hay.includes(q);
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            const cmp = String(a.activity_date || '').localeCompare(String(b.activity_date || ''));
+            return sortOrder === 'oldest' ? cmp : -cmp;
+          });
+
+        setActivities(filtered);
+        setStaticMode(true);
+        setApiOffline(false);
+      } catch {
+        setApiOffline(true);
+        setActivities([]);
+      }
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, selectedCategory, selectedYear, sortOrder]);
+  }, [debouncedSearch, selectedCategory, selectedYear, sortOrder, snapshotActivities]);
 
   useEffect(() => {
     loadActivities();
@@ -187,37 +228,39 @@ export function MastersActivitiesSection() {
             description="Documenting my academic experiences, learning activities, research, and milestones as a Master of Science in Information Technology student."
           />
 
-          <div className="flex flex-wrap items-center gap-2.5 lg:mb-14">
-            {isAdmin ? (
-              <>
+          {!staticMode && (
+            <div className="flex flex-wrap items-center gap-2.5 lg:mb-14">
+              {isAdmin ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleOpenAdd}
+                    className="btn-steel inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add New Activity</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl navy-card text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--steel-blue)] cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5 text-[var(--accent-deep)]" />
+                    <span>Sign Out ({currentUser.username})</span>
+                  </button>
+                </>
+              ) : (
                 <button
                   type="button"
-                  onClick={handleOpenAdd}
-                  className="btn-steel inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+                  onClick={() => setLoginOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl navy-card navy-card-interactive text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>Add New Activity</span>
+                  <Lock className="w-3.5 h-3.5 text-[var(--steel-blue)]" />
+                  <span>Admin Manage</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl navy-card text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--steel-blue)] cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5 text-[var(--accent-deep)]" />
-                  <span>Sign Out ({currentUser.username})</span>
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setLoginOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl navy-card navy-card-interactive text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
-              >
-                <Lock className="w-3.5 h-3.5 text-[var(--steel-blue)]" />
-                <span>Admin Manage</span>
-              </button>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Toast Feedback */}
