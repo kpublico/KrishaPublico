@@ -177,6 +177,9 @@ export function Hero() {
                 <div className="relative aspect-[4/5] w-full rounded-[1.25rem] overflow-hidden bg-[#101C2C]">
                   <ProfileSlideshow fallbackImage={siteConfig.brand.profileImage} />
                 </div>
+                <p className="mt-3 text-center font-ui text-xs sm:text-[13px] tracking-[0.14em] uppercase text-[var(--accent-deep)] font-medium">
+                  Growing with Purpose.
+                </p>
               </div>
             </div>
           </div>

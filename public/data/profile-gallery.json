@@ -2,39 +2,19 @@
   "intervalMs": 4500,
   "images": [
     {
-      "id": "graduation-1",
+      "id": "graduation-portrait",
       "src": "./images/profile.jpg",
       "alt": "Krisha Arellano Publico — Graduation Portrait"
     },
     {
-      "id": "portrait-1",
-      "src": "./images/gallery/portrait-1.jpg",
-      "alt": "Krisha Arellano Publico — Formal Portrait"
-    },
-    {
-      "id": "portrait-2",
-      "src": "./images/gallery/portrait-2.jpg",
-      "alt": "Krisha Arellano Publico — Casual Portrait"
-    },
-    {
-      "id": "portrait-3",
-      "src": "./images/gallery/portrait-3.jpg",
+      "id": "csu-portrait",
+      "src": "./images/gallery/csu-portrait.jpg",
       "alt": "Krisha Arellano Publico — CSU Campus Portrait"
     },
     {
-      "id": "portrait-4",
-      "src": "./images/gallery/portrait-4.jpg",
-      "alt": "Krisha Arellano Publico — Studio Portrait"
-    },
-    {
-      "id": "portrait-5",
-      "src": "./images/gallery/portrait-5.jpg",
-      "alt": "Krisha Arellano Publico — Creative Studio Portrait"
-    },
-    {
-      "id": "portrait-6",
-      "src": "./images/gallery/portrait-6.jpg",
-      "alt": "Krisha Arellano Publico — Graduation Celebration Portrait"
+      "id": "formal-portrait",
+      "src": "./images/gallery/formal-portrait.jpg",
+      "alt": "Krisha Arellano Publico — Formal Portrait"
     }
   ]
 }
