@@ -11,6 +11,7 @@ export function Hero() {
   const [cvPreviewOpen, setCvPreviewOpen] = useState(false);
   const [cvDownloading, setCvDownloading] = useState(false);
   const [cvStatus, setCvStatus] = useState(null); // { type: 'success'|'error', text: string }
+  const [slideCaption, setSlideCaption] = useState('Dreams into Reality.');
 
   const handleDownloadCv = async () => {
     setCvDownloading(true);
@@ -175,10 +176,16 @@ export function Hero() {
                 className="relative rounded-[1.75rem] navy-card p-3.5 border border-[var(--border-subtle)] will-change-transform"
               >
                 <div className="relative aspect-[4/5] w-full rounded-[1.25rem] overflow-hidden bg-[#101C2C]">
-                  <ProfileSlideshow fallbackImage={siteConfig.brand.profileImage} />
+                  <ProfileSlideshow
+                    fallbackImage={siteConfig.brand.profileImage}
+                    onCaptionChange={setSlideCaption}
+                  />
                 </div>
-                <p className="mt-3 text-center font-ui text-xs sm:text-[13px] tracking-[0.14em] uppercase text-[var(--accent-deep)] font-medium">
-                  Growing with Purpose.
+                <p
+                  key={slideCaption}
+                  className="hero-enter mt-3 min-h-[1.25rem] text-center font-ui text-xs sm:text-[13px] tracking-[0.14em] uppercase text-[var(--accent-deep)] font-medium"
+                >
+                  {slideCaption}
                 </p>
               </div>
             </div>

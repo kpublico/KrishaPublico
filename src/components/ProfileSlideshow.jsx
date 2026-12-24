@@ -14,7 +14,7 @@ function deduplicateImages(list) {
   return result;
 }
 
-export function ProfileSlideshow({ fallbackImage }) {
+export function ProfileSlideshow({ fallbackImage, onCaptionChange }) {
   const [images, setImages] = useState(() =>
     fallbackImage
       ? [{ id: 'fallback', src: fallbackImage, alt: 'Krisha Arellano Publico — Portrait' }]
@@ -61,6 +61,13 @@ export function ProfileSlideshow({ fallbackImage }) {
   const validImages = images.filter((img) => !failedSrcs.has(img.src));
   const total = validImages.length;
   const safeIndex = total > 0 ? currentIndex % total : 0;
+  const activeCaption = validImages[safeIndex]?.caption || '';
+
+  useEffect(() => {
+    if (onCaptionChange && activeCaption) {
+      onCaptionChange(activeCaption);
+    }
+  }, [activeCaption, onCaptionChange]);
 
   const goTo = useCallback(
     (index) => {

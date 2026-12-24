@@ -4,17 +4,20 @@
     {
       "id": "graduation-portrait",
       "src": "./images/profile.jpg",
-      "alt": "Krisha Arellano Publico — Graduation Portrait"
+      "alt": "Krisha Arellano Publico — Graduation Portrait",
+      "caption": "Dreams into Reality."
     },
     {
       "id": "csu-portrait",
       "src": "./images/gallery/csu-portrait.jpg",
-      "alt": "Krisha Arellano Publico — CSU Campus Portrait"
+      "alt": "Krisha Arellano Publico — CSU Campus Portrait",
+      "caption": "Learning Never Ends."
     },
     {
       "id": "formal-portrait",
       "src": "./images/gallery/formal-portrait.jpg",
-      "alt": "Krisha Arellano Publico — Formal Portrait"
+      "alt": "Krisha Arellano Publico — Formal Portrait",
+      "caption": "Growing with Purpose."
     }
   ]
 }
