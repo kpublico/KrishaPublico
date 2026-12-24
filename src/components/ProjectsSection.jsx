@@ -126,9 +126,9 @@ function ProjectCard({
         </div>
 
         {/* Project Body */}
-        <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
-          <div className="space-y-2.5">
-            <h3 className="font-display text-2xl sm:text-[1.65rem] font-bold text-[var(--text-primary)] group-hover:text-[var(--deep-slate)] dark:group-hover:text-[var(--steel-blue)] transition-all duration-300 group-hover:translate-x-0.5">
+        <div className="p-5 sm:p-7 lg:p-8 flex-1 flex flex-col justify-between space-y-6 min-w-0">
+          <div className="space-y-2.5 min-w-0">
+            <h3 className="font-display text-2xl sm:text-[1.65rem] font-bold text-[var(--text-primary)] break-words group-hover:text-[var(--deep-slate)] dark:group-hover:text-[var(--steel-blue)] transition-all duration-300 group-hover:translate-x-0.5">
               {project.title}
             </h3>
             {project.full_title && (

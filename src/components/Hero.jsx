@@ -52,7 +52,7 @@ export function Hero() {
 
             {/* Name & Role */}
             <div className="hero-enter hero-enter-delay-1 space-y-3">
-              <h1 className="font-display text-4xl sm:text-5xl xl:text-[3.7rem] font-extrabold tracking-tight text-[var(--text-primary)] leading-[1.08]">
+              <h1 className="font-display text-[clamp(2rem,7.2vw,3.7rem)] font-extrabold tracking-tight text-[var(--text-primary)] leading-[1.08] break-words">
                 KRISHA ARELLANO{' '}
                 <span className="text-[var(--deep-slate)] dark:text-[var(--steel-blue)]">
                   PUBLICO
@@ -74,10 +74,10 @@ export function Hero() {
             </p>
 
             {/* Primary & Secondary CTAs */}
-            <div className="hero-enter hero-enter-delay-3 flex flex-wrap items-center gap-3.5 pt-2">
+            <div className="hero-enter hero-enter-delay-3 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 pt-2">
               <a
                 href="#projects"
-                className="group btn-steel inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-semibold text-sm"
+                className="group btn-steel inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-semibold text-sm w-full sm:w-auto"
               >
                 <span>View My Projects</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -86,7 +86,7 @@ export function Hero() {
               <a
                 href={siteConfig.brand.cvPath}
                 download={siteConfig.brand.cvDownloadName}
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-ui navy-card navy-card-interactive text-[var(--text-primary)] font-semibold text-sm"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-ui navy-card navy-card-interactive text-[var(--text-primary)] font-semibold text-sm w-full sm:w-auto"
               >
                 <Download className="w-4 h-4 text-[var(--accent-deep)]" />
                 <span>Download My CV</span>
@@ -122,11 +122,11 @@ export function Hero() {
 
           {/* Right Profile Frame Column with Subtle Parallax */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <div className="hero-enter hero-enter-delay-2 relative w-full max-w-[390px]">
+            <div className="hero-enter hero-enter-delay-2 relative w-full max-w-[390px] pr-2 pb-2 sm:pr-3.5 sm:pb-3.5">
               {/* Subtle geometric offset frame */}
               <div
                 ref={frameBackParallaxRef}
-                className="absolute -right-3.5 -bottom-3.5 w-full h-full rounded-[1.75rem] border border-[var(--silver-mist)] bg-[var(--bg-secondary)] pointer-events-none will-change-transform"
+                className="absolute right-0 bottom-0 left-2 top-2 sm:left-3.5 sm:top-3.5 rounded-[1.75rem] border border-[var(--silver-mist)] bg-[var(--bg-secondary)] pointer-events-none will-change-transform"
                 aria-hidden="true"
               />
 

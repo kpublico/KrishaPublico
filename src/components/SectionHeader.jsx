@@ -19,7 +19,7 @@ export function SectionHeader({ eyebrow, title, description, align = 'left' }) {
         </div>
       </Reveal>
       <Reveal variant="fade-up" delay={70}>
-        <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+        <h2 className="font-display text-[clamp(1.65rem,4.5vw,2.35rem)] font-bold tracking-tight text-[var(--text-primary)] leading-tight">
           {title}
         </h2>
       </Reveal>

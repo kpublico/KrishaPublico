@@ -467,8 +467,8 @@ export function MastersActivitiesSection() {
                     </div>
 
                     {/* Content */}
-                    <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                      <div className="space-y-2.5">
+                    <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4 min-w-0">
+                      <div className="space-y-2.5 min-w-0">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-ui text-[var(--text-muted)]">
                           <span className="inline-flex items-center gap-1">
                             <Calendar className="w-3.5 h-3.5 text-[var(--steel-blue)]" />

@@ -44,14 +44,14 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
               {siteConfig.brand.monogram}
               <span className="text-[var(--steel-blue)]">.</span>
             </span>
-            <span className="hidden xl:inline-block h-4 w-px bg-[var(--border-subtle)]" />
-            <span className="hidden xl:inline-block font-ui text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors">
+            <span className="hidden 2xl:inline-block h-4 w-px bg-[var(--border-subtle)]" />
+            <span className="hidden 2xl:inline-block font-ui text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors">
               {siteConfig.brand.subBrandTagline}
             </span>
           </a>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-0.5">
             {siteConfig.navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -96,14 +96,14 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
               )}
             </button>
 
-            {/* Mobile menu toggle */}
+            {/* Mobile / Tablet menu toggle */}
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation"
-              className="lg:hidden p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] transition-all cursor-pointer"
+              className="xl:hidden p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] transition-all cursor-pointer"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -111,15 +111,15 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
         </div>
       </div>
 
-      {/* Smoothly Animated Mobile Navigation Drawer */}
+      {/* Smoothly Animated Mobile / Tablet Navigation Drawer */}
       <div
         id="mobile-navigation"
         aria-hidden={!mobileOpen}
-        className={`lg:hidden mobile-drawer ${mobileOpen ? 'is-open' : ''}`}
+        className={`xl:hidden mobile-drawer ${mobileOpen ? 'is-open' : ''}`}
       >
         <div className="mobile-drawer-inner">
-          <div className="mt-3 mx-4 rounded-2xl navy-card p-4 shadow-xl border border-[var(--border-subtle)]">
-            <nav aria-label="Mobile Navigation" className="grid grid-cols-2 gap-1.5">
+          <div className="mt-3 mx-3 sm:mx-4 rounded-2xl navy-card p-3.5 sm:p-4 shadow-xl border border-[var(--border-subtle)]">
+            <nav aria-label="Mobile Navigation" className="grid max-[360px]:grid-cols-1 grid-cols-2 sm:grid-cols-3 gap-1.5">
               {siteConfig.navLinks.map((link) => {
                 const isActive = activeSection === link.id;
                 return (
