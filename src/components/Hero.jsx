@@ -11,7 +11,7 @@ export function Hero() {
   const [cvPreviewOpen, setCvPreviewOpen] = useState(false);
   const [cvDownloading, setCvDownloading] = useState(false);
   const [cvStatus, setCvStatus] = useState(null); // { type: 'success'|'error', text: string }
-  const [slideCaption, setSlideCaption] = useState('Learning Never Ends.');
+  const [slideCaption, setSlideCaption] = useState('Dreams into Reality.');
 
   const handleDownloadCv = async () => {
     setCvDownloading(true);
@@ -177,7 +177,7 @@ export function Hero() {
               >
                 <div className="relative aspect-[4/5] w-full rounded-[1.25rem] overflow-hidden bg-[#101C2C]">
                   <ProfileSlideshow
-                    fallbackImage={siteConfig.brand.profileImage}
+                    fallbackImage="./images/gallery/graduation-portrait.jpg"
                     onCaptionChange={setSlideCaption}
                   />
                 </div>

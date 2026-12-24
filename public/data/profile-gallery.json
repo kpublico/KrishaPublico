@@ -2,16 +2,16 @@
   "intervalMs": 4500,
   "images": [
     {
-      "id": "primary-profile",
-      "src": "./images/profile.jpg",
-      "alt": "Krisha Arellano Publico — CSU Campus Portrait",
-      "caption": "Learning Never Ends."
-    },
-    {
       "id": "graduation-portrait",
       "src": "./images/gallery/graduation-portrait.jpg",
       "alt": "Krisha Arellano Publico — Graduation Portrait",
       "caption": "Dreams into Reality."
+    },
+    {
+      "id": "primary-profile",
+      "src": "./images/profile.jpg",
+      "alt": "Krisha Arellano Publico — CSU Campus Portrait",
+      "caption": "Learning Never Ends."
     },
     {
       "id": "formal-portrait",
