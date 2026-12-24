@@ -485,7 +485,7 @@ export function MastersActivitiesSection() {
                         </h3>
 
                         {activity.description && (
-                          <p className="text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-3">
+                          <p className="text-description text-sm text-[var(--text-secondary)] line-clamp-3">
                             {activity.description}
                           </p>
                         )}

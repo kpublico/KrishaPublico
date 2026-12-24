@@ -63,7 +63,7 @@ export function EducationSection() {
                   <span className="font-medium">{edu.institution}</span>
                 </div>
 
-                <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                <p className="text-description mt-4 text-sm sm:text-[15px] text-[var(--text-secondary)]">
                   {edu.summary}
                 </p>
 

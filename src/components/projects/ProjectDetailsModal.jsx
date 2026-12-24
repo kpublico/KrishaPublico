@@ -222,7 +222,7 @@ export function ProjectDetailsModal({
                   <p className="font-ui text-[11px] uppercase tracking-widest text-[var(--text-muted)] font-semibold mb-2">
                     Project Description
                   </p>
-                  <p className="text-sm sm:text-[15.5px] leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
+                  <p className="project-description text-sm sm:text-[15.5px] text-[var(--text-secondary)] whitespace-pre-line">
                     {project.description}
                   </p>
                 </div>

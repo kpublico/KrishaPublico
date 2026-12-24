@@ -25,7 +25,11 @@ export function SectionHeader({ eyebrow, title, description, align = 'left' }) {
       </Reveal>
       {description && (
         <Reveal variant="fade-up" delay={140}>
-          <p className="mt-3.5 text-base sm:text-[17px] leading-relaxed text-[var(--text-secondary)]">
+          <p
+            className={`mt-3.5 text-base sm:text-[17px] text-[var(--text-secondary)] ${
+              isCentered ? 'leading-relaxed' : 'text-description'
+            }`}
+          >
             {description}
           </p>
         </Reveal>

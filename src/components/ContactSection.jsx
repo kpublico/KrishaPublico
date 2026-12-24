@@ -132,7 +132,7 @@ export function ContactSection() {
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F6F8] leading-tight">
               Let’s Connect &amp; Collaborate
             </h2>
-            <p className="mt-3.5 text-base sm:text-[17px] leading-relaxed text-[#C7D0DA]">
+            <p className="text-description mt-3.5 text-base sm:text-[17px] text-[#C7D0DA]">
               Open to academic collaborations, software development inquiries, research partnerships,
               and technology speaking engagements.
             </p>
@@ -145,7 +145,7 @@ export function ContactSection() {
             <div className="rounded-3xl bg-[#1C3048] border border-[#C7D0DA]/15 p-7 sm:p-8 space-y-6 shadow-xl">
               <div>
                 <h3 className="font-display text-xl font-bold text-[#F4F6F8]">Direct Channels</h3>
-                <p className="mt-1.5 text-sm text-[#C7D0DA] leading-relaxed">
+                <p className="text-description mt-1.5 text-sm text-[#C7D0DA]">
                   Reach out directly via email or connect through any of my social profiles below.
                 </p>
               </div>

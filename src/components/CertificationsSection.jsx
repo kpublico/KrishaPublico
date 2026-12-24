@@ -96,7 +96,7 @@ export function CertificationsSection({ selectedCert, onSelectCert }) {
                       <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--text-primary)]">
                         {cert.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      <p className="text-description mt-2 text-sm text-[var(--text-secondary)]">
                         {cert.description}
                       </p>
                     </div>
@@ -164,7 +164,7 @@ export function CertificationsSection({ selectedCert, onSelectCert }) {
                   </p>
                 </div>
               )}
-              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="text-description text-sm text-[var(--text-secondary)]">
                 {selectedCert.description}
               </p>
             </div>

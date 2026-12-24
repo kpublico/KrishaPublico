@@ -181,7 +181,7 @@ export function ActivityDetailModal({
               <h4 className="font-ui text-xs uppercase tracking-[0.18em] text-[var(--accent-deep)] font-semibold">
                 Activity Overview
               </h4>
-              <p className="text-sm sm:text-[15.5px] leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
+              <p className="text-description text-sm sm:text-[15.5px] text-[var(--text-secondary)] whitespace-pre-line">
                 {activity.description}
               </p>
             </div>

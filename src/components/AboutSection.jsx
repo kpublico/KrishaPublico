@@ -36,9 +36,11 @@ export function AboutSection() {
                 </span>
               </div>
 
-              <div className="space-y-4 text-[15.5px] leading-relaxed text-[var(--text-secondary)]">
+              <div className="space-y-4 text-[15.5px] text-[var(--text-secondary)]">
                 {siteConfig.about.paragraphs.map((paragraph, index) => (
-                  <p key={index}>{paragraph}</p>
+                  <p key={index} className="about-description">
+                    {paragraph}
+                  </p>
                 ))}
               </div>
 
@@ -79,7 +81,7 @@ export function AboutSection() {
                     <h3 className="mt-1.5 font-display text-lg font-bold text-[var(--text-primary)]">
                       {item.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    <p className="about-description mt-2.5 text-sm text-[var(--text-secondary)]">
                       {item.description}
                     </p>
                   </article>

@@ -58,7 +58,7 @@ export function ExperienceSection() {
                             className="flex items-start gap-3 text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]"
                           >
                             <CheckCircle2 className="w-4 h-4 text-[var(--steel-blue)] shrink-0 mt-1" />
-                            <span>{item}</span>
+                            <span className="text-description">{item}</span>
                           </li>
                         ))}
                       </ul>

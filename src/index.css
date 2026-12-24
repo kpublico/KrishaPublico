@@ -79,6 +79,26 @@ html.dark {
     overflow-x: hidden;
     transition: background-color 260ms ease, color 260ms ease;
   }
+
+  .text-description,
+  .about-description,
+  .project-description {
+    text-align: justify;
+    text-justify: inter-word;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+
+  @media (max-width: 480px) {
+    .text-description,
+    .about-description,
+    .project-description {
+      text-justify: auto;
+      line-height: 1.65;
+    }
+  }
 }
 
 /* Modern Professional Card Surfaces */

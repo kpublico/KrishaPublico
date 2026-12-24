@@ -137,7 +137,7 @@ function ProjectCard({
               </p>
             )}
             {project.description && (
-              <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)] line-clamp-3">
+              <p className="project-description text-sm sm:text-[15px] text-[var(--text-secondary)] line-clamp-3">
                 {project.description}
               </p>
             )}

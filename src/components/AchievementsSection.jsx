@@ -66,7 +66,7 @@ export function AchievementsSection() {
                     <h3 className="font-display text-base sm:text-[1.05rem] font-bold text-[var(--text-primary)] leading-snug">
                       {item.title}
                     </h3>
-                    <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+                    <p className="text-description mt-2.5 text-xs sm:text-sm text-[var(--text-secondary)]">
                       {item.detail}
                     </p>
                   </div>

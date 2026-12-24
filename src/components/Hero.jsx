@@ -69,7 +69,7 @@ export function Hero() {
             </blockquote>
 
             {/* Short Introduction */}
-            <p className="hero-enter hero-enter-delay-2 text-base sm:text-[16.5px] leading-relaxed text-[var(--text-secondary)] max-w-2xl">
+            <p className="hero-enter hero-enter-delay-2 about-description text-base sm:text-[16.5px] text-[var(--text-secondary)] max-w-2xl">
               {siteConfig.brand.heroIntro}
             </p>
 
