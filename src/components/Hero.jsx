@@ -11,7 +11,7 @@ export function Hero() {
   const [cvPreviewOpen, setCvPreviewOpen] = useState(false);
   const [cvDownloading, setCvDownloading] = useState(false);
   const [cvStatus, setCvStatus] = useState(null); // { type: 'success'|'error', text: string }
-  const [slideCaption, setSlideCaption] = useState('Dreams into Reality.');
+  const [slideCaption, setSlideCaption] = useState('Learning Never Ends.');
 
   const handleDownloadCv = async () => {
     setCvDownloading(true);
