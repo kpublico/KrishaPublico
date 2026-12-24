@@ -6,6 +6,7 @@ import { Navbar } from './components/Navbar';
 import { ScrollProgress } from './components/ScrollProgress';
 import { Hero } from './components/Hero';
 import { AboutSection } from './components/AboutSection';
+import { PersonalInformationSection } from './components/PersonalInformationSection';
 import { EducationSection } from './components/EducationSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { SkillsSection } from './components/SkillsSection';
@@ -47,6 +48,7 @@ export default function App() {
             aria-hidden="true"
           />
           <AboutSection />
+          <PersonalInformationSection />
           <EducationSection />
           <ExperienceSection />
           <SkillsSection />
