@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { BookOpen, Briefcase, Cake, Calendar, Compass, Cpu, MapPin } from 'lucide-react';
+import { BookOpen, Briefcase, Cake, Calendar, Compass, Cpu, MapPin, User } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import { SectionHeader } from './SectionHeader';
 import { Reveal } from './Reveal';
@@ -95,7 +95,19 @@ export function AboutSection() {
                     </div>
                   </div>
 
-                  <div className="sm:col-span-2 flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)]">
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)]">
+                    <User className="w-4 h-4 text-[var(--steel-blue)] shrink-0" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <dt className="text-[10px] font-ui uppercase tracking-wider text-[var(--text-muted)]">
+                        Gender
+                      </dt>
+                      <dd className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+                        {siteConfig.personalInfo.gender}
+                      </dd>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)]">
                     <MapPin className="w-4 h-4 text-[var(--steel-blue)] shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
                       <dt className="text-[10px] font-ui uppercase tracking-wider text-[var(--text-muted)]">

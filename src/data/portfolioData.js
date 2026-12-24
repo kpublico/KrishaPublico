@@ -126,6 +126,7 @@ export const siteConfig = {
   personalInfo: {
     birthDateISO: '2003-10-05',
     dateOfBirth: 'October 5, 2003',
+    gender: 'Female',
     contactNumber: '09756222604',
   },
 
