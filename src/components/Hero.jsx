@@ -1,16 +1,11 @@
-import React, { useState } from 'react';
-import {
-  ArrowRight,
-  Download,
-  MapPin,
-  User,
-} from 'lucide-react';
+import React from 'react';
+import { ArrowRight, Download, MapPin } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import { SocialIcon } from './SocialIcons';
 import { useParallax } from '../hooks/useParallax';
+import { ProfileSlideshow } from './ProfileSlideshow';
 
 export function Hero() {
-  const [imageFailed, setImageFailed] = useState(false);
   const gridParallaxRef = useParallax(0.06, 22);
   const geoParallaxRef = useParallax(-0.1, 28);
   const frameBackParallaxRef = useParallax(0.09, 24);
@@ -135,58 +130,8 @@ export function Hero() {
                 ref={portraitParallaxRef}
                 className="relative rounded-[1.75rem] navy-card p-3.5 border border-[var(--border-subtle)] will-change-transform"
               >
-                <div className="relative aspect-[4/5] w-full rounded-[1.25rem] overflow-hidden bg-[#101C2C] flex flex-col items-center justify-center">
-                  {siteConfig.brand.profileImage && !imageFailed ? (
-                    <img
-                      src={siteConfig.brand.profileImage}
-                      alt="Krisha Arellano Publico — Portrait"
-                      onError={() => setImageFailed(true)}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  ) : (
-                    /* Clean Midnight Navy & Silver Portrait Placeholder */
-                    <div className="relative w-full h-full flex flex-col items-center justify-center p-8 text-center">
-                      <div
-                        className="absolute w-56 h-56 rounded-full border border-[#8FA8C3]/25"
-                        aria-hidden="true"
-                      />
-                      <div
-                        className="absolute w-72 h-72 rounded-full border border-dashed border-[#C7D0DA]/20"
-                        aria-hidden="true"
-                      />
-
-                      <div className="relative z-10 flex flex-col items-center">
-                        <div className="w-24 h-24 rounded-2xl bg-[#1C3048] border border-[#8FA8C3]/55 flex items-center justify-center shadow-md mb-5">
-                          <span className="font-display text-3xl font-extrabold tracking-tight text-[#F4F6F8]">
-                            KAP<span className="text-[#8FA8C3]">.</span>
-                          </span>
-                        </div>
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1C3048] border border-[#8FA8C3]/35 text-[11px] font-ui uppercase tracking-widest text-[#C7D0DA] mb-3">
-                          <User className="w-3 h-3 text-[#8FA8C3]" />
-                          <span>Profile Photo Placeholder</span>
-                        </div>
-                        <p className="text-sm font-semibold text-[#F4F6F8] max-w-[230px]">
-                          Krisha Arellano Publico
-                        </p>
-                        <p className="mt-1 text-xs text-[#C7D0DA] max-w-[230px] leading-relaxed">
-                          Add your portrait at{' '}
-                          <code className="text-[#8FA8C3] font-ui font-medium text-[11px]">
-                            public/images/profile.jpg
-                          </code>{' '}
-                          and set{' '}
-                          <code className="text-[#8FA8C3] font-ui font-medium text-[11px]">
-                            profileImage
-                          </code>{' '}
-                          in{' '}
-                          <code className="text-[#8FA8C3] font-ui font-medium text-[11px]">
-                            portfolioData.js
-                          </code>
-                          .
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
+                <div className="relative aspect-[4/5] w-full rounded-[1.25rem] overflow-hidden bg-[#101C2C]">
+                  <ProfileSlideshow fallbackImage={siteConfig.brand.profileImage} />
                 </div>
               </div>
             </div>
