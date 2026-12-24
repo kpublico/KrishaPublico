@@ -21,7 +21,7 @@ export const siteConfig = {
     // Downloadable CV placed at: public/Krisha-Arellano-Publico-CV.pdf
     cvPath: './Krisha-Arellano-Publico-CV.pdf',
     cvDownloadName: 'Krisha-Arellano-Publico-CV.pdf',
-    location: 'Aparri, Cagayan, Philippines',
+    location: 'Camalaniugan, Cagayan',
     affiliation: 'Cagayan State University – Aparri',
   },
 
