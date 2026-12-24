@@ -71,7 +71,7 @@ for (const line of lines) {
 }
 
 streamParts.push(
-  'BT /F1 8 Tf 0.42 0.49 0.56 rg 48 36 Td (Krisha Arellano Publico | Portfolio: https://kpublico.github.io/KrishaPublico/) Tj ET'
+  'BT /F1 8 Tf 0.42 0.49 0.56 rg 48 36 Td (Krisha Arellano Publico | Portfolio: https://krishapublico.pages.dev) Tj ET'
 );
 
 const streamContent = streamParts.join('\n');

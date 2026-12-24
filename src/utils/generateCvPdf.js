@@ -347,11 +347,11 @@ export async function buildCvPdfDoc() {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.8);
     doc.setTextColor(...MUTED);
-    doc.text(
-      `Portfolio: https://kpublico.github.io/KrishaPublico/`,
-      MARGIN_X,
-      PAGE_H - 7.5
-    );
+    const portfolioOrigin =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : 'https://krishapublico.pages.dev';
+    doc.text(`Portfolio: ${portfolioOrigin}`, MARGIN_X, PAGE_H - 7.5);
     doc.text(`Page ${p} of ${totalPages}`, PAGE_W - MARGIN_X, PAGE_H - 7.5, {
       align: 'right',
     });
