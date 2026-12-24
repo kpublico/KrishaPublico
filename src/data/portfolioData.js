@@ -126,15 +126,6 @@ export const siteConfig = {
   personalInfo: {
     birthDateISO: '2003-10-05',
     dateOfBirth: 'October 5, 2003',
-    birthplace: 'Aparri, Cagayan',
-    gender: 'Female',
-    civilStatus: 'Single',
-    height: '5 feet 7 inches',
-    weight: '55 kg',
-    citizenship: 'Filipino',
-    religion: 'Roman Catholic',
-    fatherName: 'Robert M. Publico',
-    motherName: 'Elizabeth A. Publico',
     contactNumber: '09756222604',
   },
 

@@ -1,5 +1,5 @@
-import React from 'react';
-import { BookOpen, Briefcase, Cpu, Compass } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { BookOpen, Briefcase, Cake, Calendar, Compass, Cpu, MapPin } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import { SectionHeader } from './SectionHeader';
 import { Reveal } from './Reveal';
@@ -11,9 +11,29 @@ const pillarIcons = {
   personal: Compass,
 };
 
+function calculateAge(isoDate) {
+  if (!isoDate) return '';
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const today = new Date();
+  let age = today.getFullYear() - y;
+  const monthDiff = today.getMonth() + 1 - m;
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) {
+    age -= 1;
+  }
+  return age;
+}
+
 export function AboutSection() {
+  const age = useMemo(
+    () => calculateAge(siteConfig.personalInfo.birthDateISO),
+    []
+  );
+
   return (
-    <section id="about" className="section-elevated py-24 lg:py-28 relative border-y border-[var(--border-subtle)]">
+    <section
+      id="about"
+      className="section-elevated py-24 lg:py-28 relative border-y border-[var(--border-subtle)]"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeader
@@ -26,16 +46,17 @@ export function AboutSection() {
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           {/* Editorial Bio Card */}
           <Reveal className="lg:col-span-5" delay={60}>
-            <div className="navy-card rounded-3xl p-7 sm:p-8 space-y-6 relative overflow-hidden">
-              <div className="flex items-center justify-between">
+            <div className="navy-card rounded-3xl p-6 sm:p-8 space-y-6 relative overflow-hidden">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-display text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
                   KAP<span className="text-[var(--steel-blue)]">.</span>
                 </span>
                 <span className="px-3 py-1 rounded-full text-[11px] font-ui uppercase tracking-wider bg-[var(--accent-soft)] text-[var(--accent-deep)] border border-[var(--border-subtle)]">
-                  Personal Profile
+                  Biography
                 </span>
               </div>
 
+              {/* A. Professional Biography */}
               <div className="space-y-4 text-[15.5px] text-[var(--text-secondary)]">
                 {siteConfig.about.paragraphs.map((paragraph, index) => (
                   <p key={index} className="about-description">
@@ -44,23 +65,48 @@ export function AboutSection() {
                 ))}
               </div>
 
-              <div className="pt-5 border-t border-[var(--border-subtle)] grid grid-cols-2 gap-4">
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                    Current Focus
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-                    Teaching · MSIT · Full-Stack
-                  </p>
-                </div>
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                    Academic Home
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-                    CICS · CSU Aparri
-                  </p>
-                </div>
+              {/* B. Brief Personal Details */}
+              <div className="pt-5 border-t border-[var(--border-subtle)]">
+                <p className="font-ui text-[11px] uppercase tracking-[0.18em] text-[var(--accent-deep)] font-semibold mb-3.5">
+                  Brief Personal Details
+                </p>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)]">
+                    <Cake className="w-4 h-4 text-[var(--steel-blue)] shrink-0" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <dt className="text-[10px] font-ui uppercase tracking-wider text-[var(--text-muted)]">
+                        Birthday
+                      </dt>
+                      <dd className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+                        {siteConfig.personalInfo.dateOfBirth}
+                      </dd>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)]">
+                    <Calendar className="w-4 h-4 text-[var(--steel-blue)] shrink-0" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <dt className="text-[10px] font-ui uppercase tracking-wider text-[var(--text-muted)]">
+                        Age
+                      </dt>
+                      <dd className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+                        {age} years old
+                      </dd>
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2 flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)]">
+                    <MapPin className="w-4 h-4 text-[var(--steel-blue)] shrink-0" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <dt className="text-[10px] font-ui uppercase tracking-wider text-[var(--text-muted)]">
+                        Address
+                      </dt>
+                      <dd className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+                        {siteConfig.brand.location}
+                      </dd>
+                    </div>
+                  </div>
+                </dl>
               </div>
             </div>
           </Reveal>
