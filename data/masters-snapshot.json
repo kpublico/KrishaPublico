@@ -1,0 +1,142 @@
+{
+  "generatedAt": "2026-12-23T09:54:26.390Z",
+  "categories": [
+    {
+      "category_id": 1,
+      "category_name": "Academic Activities",
+      "description": "Core coursework, laboratory tasks, case analyses, and written requirements.",
+      "activity_count": 3
+    },
+    {
+      "category_id": 8,
+      "category_name": "Certificates and Recognition",
+      "description": "Certificates of participation, completion, and academic commendations.",
+      "activity_count": 0
+    },
+    {
+      "category_id": 2,
+      "category_name": "Class Presentations",
+      "description": "Individual and panel presentations delivered in graduate IT courses.",
+      "activity_count": 0
+    },
+    {
+      "category_id": 6,
+      "category_name": "Group Activities",
+      "description": "Collaborative team exercises, peer discussions, and joint deliverables.",
+      "activity_count": 0
+    },
+    {
+      "category_id": 9,
+      "category_name": "Other Activities",
+      "description": "Additional MSIT milestones, community engagements, and academic events.",
+      "activity_count": 0
+    },
+    {
+      "category_id": 7,
+      "category_name": "Projects and Outputs",
+      "description": "Applied IT prototypes, software artifacts, and capstone deliverables.",
+      "activity_count": 0
+    },
+    {
+      "category_id": 3,
+      "category_name": "Research Activities",
+      "description": "Literature reviews, proposals, methodology drafts, and research outputs.",
+      "activity_count": 0
+    },
+    {
+      "category_id": 4,
+      "category_name": "Seminars and Webinars",
+      "description": "Academic forums, technical talks, and professional webinars attended.",
+      "activity_count": 0
+    },
+    {
+      "category_id": 5,
+      "category_name": "Workshops and Trainings",
+      "description": "Hands-on technical workshops, bootcamps, and skill-building sessions.",
+      "activity_count": 0
+    }
+  ],
+  "activities": [
+    {
+      "activity_id": 10,
+      "category_id": 1,
+      "category_name": "Academic Activities",
+      "user_id": 1,
+      "author_name": "Krisha Publico",
+      "title": "TECHNICAL DESIGN PROPOSAL",
+      "description": "",
+      "subject_name": "Data Structure and Algorithms",
+      "activity_date": "2026-12-23",
+      "external_link": null,
+      "status": "published",
+      "created_at": "2026-12-23T08:33:37.000Z",
+      "updated_at": "2026-12-23T08:50:14.000Z",
+      "media": [
+        {
+          "media_id": 3,
+          "activity_id": 10,
+          "file_name": "PUBLICO, KRISHA A- TECHNICAL DESIGN PROPOSAL.pdf",
+          "file_path": "./masters-media/publico-krisha-a-technical-design-propos-1798014817014-2da43808.pdf",
+          "file_type": "application/pdf",
+          "media_type": "document",
+          "uploaded_at": "2026-12-23T08:33:37.000Z"
+        }
+      ]
+    },
+    {
+      "activity_id": 9,
+      "category_id": 1,
+      "category_name": "Academic Activities",
+      "user_id": 1,
+      "author_name": "Krisha Publico",
+      "title": "Activity 2",
+      "description": "",
+      "subject_name": "Data Structure and Algorithms",
+      "activity_date": "2026-12-22",
+      "external_link": null,
+      "status": "published",
+      "created_at": "2026-12-22T14:42:25.000Z",
+      "updated_at": "2026-12-23T08:50:29.000Z",
+      "media": [
+        {
+          "media_id": 2,
+          "activity_id": 9,
+          "file_name": "PUBLICO, KRISHA A. - Activity 2.pdf",
+          "file_path": "./masters-media/publico-krisha-a-activity-2-1797950545488-2d51ef88.pdf",
+          "file_type": "application/pdf",
+          "media_type": "document",
+          "uploaded_at": "2026-12-22T14:42:25.000Z"
+        }
+      ]
+    },
+    {
+      "activity_id": 8,
+      "category_id": 1,
+      "category_name": "Academic Activities",
+      "user_id": 1,
+      "author_name": "Krisha Publico",
+      "title": "Reflection 1",
+      "description": "",
+      "subject_name": "Data Structure and Algorithms",
+      "activity_date": "2026-12-22",
+      "external_link": null,
+      "status": "published",
+      "created_at": "2026-12-22T14:37:26.000Z",
+      "updated_at": "2026-12-23T08:50:38.000Z",
+      "media": [
+        {
+          "media_id": 1,
+          "activity_id": 8,
+          "file_name": "PUBLICO, KRISHA A- Reflection 1.pdf",
+          "file_path": "./masters-media/publico-krisha-a-reflection-1-1797950246826-69427f46.pdf",
+          "file_type": "application/pdf",
+          "media_type": "document",
+          "uploaded_at": "2026-12-22T14:37:26.000Z"
+        }
+      ]
+    }
+  ],
+  "years": [
+    2026
+  ]
+}
