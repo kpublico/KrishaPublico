@@ -1,11 +1,13 @@
-import React from 'react';
-import { ArrowRight, Download, MapPin } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, Download, Eye, MapPin } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import { SocialIcon } from './SocialIcons';
 import { useParallax } from '../hooks/useParallax';
 import { ProfileSlideshow } from './ProfileSlideshow';
+import { CvPreviewModal } from './CvPreviewModal';
 
 export function Hero() {
+  const [cvPreviewOpen, setCvPreviewOpen] = useState(false);
   const gridParallaxRef = useParallax(0.06, 22);
   const geoParallaxRef = useParallax(-0.1, 28);
   const frameBackParallaxRef = useParallax(0.09, 24);
@@ -78,6 +80,15 @@ export function Hero() {
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </a>
 
+              <button
+                type="button"
+                onClick={() => setCvPreviewOpen(true)}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-ui border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] font-semibold text-sm transition-colors cursor-pointer w-full sm:w-auto"
+              >
+                <Eye className="w-4 h-4 text-[var(--steel-blue)]" />
+                <span>Preview CV</span>
+              </button>
+
               <a
                 href={siteConfig.brand.cvPath}
                 download={siteConfig.brand.cvDownloadName}
@@ -138,6 +149,8 @@ export function Hero() {
           </div>
         </div>
       </div>
+
+      <CvPreviewModal open={cvPreviewOpen} onClose={() => setCvPreviewOpen(false)} />
     </section>
   );
 }
