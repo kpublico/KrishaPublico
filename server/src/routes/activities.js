@@ -65,8 +65,15 @@ router.get('/', attachOptionalUser, async (req, res, next) => {
     const isAdmin = req.user?.role === 'admin';
     const search = String(req.query.search || '').trim();
     const categoryId = req.query.category_id ? Number(req.query.category_id) : null;
+    const subject = String(req.query.subject || '').trim();
     const year = req.query.year ? Number(req.query.year) : null;
-    const sort = String(req.query.sort || 'newest').toLowerCase() === 'oldest' ? 'ASC' : 'DESC';
+    const sortRaw = String(req.query.sort || 'newest').toLowerCase();
+    const orderBy =
+      sortRaw === 'oldest'
+        ? 'ORDER BY a.activity_date ASC, a.activity_id ASC'
+        : sortRaw === 'custom'
+          ? 'ORDER BY a.sort_order ASC, a.activity_date DESC, a.activity_id DESC'
+          : 'ORDER BY a.activity_date DESC, a.activity_id DESC';
 
     const where = [];
     const params = [];
@@ -84,28 +91,35 @@ router.get('/', attachOptionalUser, async (req, res, next) => {
       params.push(categoryId);
     }
 
+    if (subject && subject.toLowerCase() !== 'all') {
+      where.push('a.subject_name = ?');
+      params.push(subject);
+    }
+
     if (year && Number.isInteger(year)) {
       where.push('YEAR(a.activity_date) = ?');
       params.push(year);
     }
 
     if (search) {
-      where.push('(a.title LIKE ? OR a.description LIKE ? OR a.subject_name LIKE ? OR c.category_name LIKE ?)');
+      where.push(
+        "(a.title LIKE ? OR a.description LIKE ? OR a.subject_name LIKE ? OR c.category_name LIKE ? OR COALESCE(a.tags, '') LIKE ?)"
+      );
       const likeTerm = `%${search}%`;
-      params.push(likeTerm, likeTerm, likeTerm, likeTerm);
+      params.push(likeTerm, likeTerm, likeTerm, likeTerm, likeTerm);
     }
 
     const whereClause = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
     const [rows] = await pool.execute(
       `SELECT a.activity_id, a.category_id, c.category_name, a.user_id, u.username AS author_name,
-              a.title, a.description, a.subject_name, a.activity_date, a.external_link,
-              a.status, a.created_at, a.updated_at
+              a.title, a.description, a.subject_name, a.activity_date, a.external_link, a.tags,
+              a.status, a.sort_order, a.created_at, a.updated_at
        FROM activities a
        INNER JOIN activity_categories c ON c.category_id = a.category_id
        INNER JOIN users u ON u.user_id = a.user_id
        ${whereClause}
-       ORDER BY a.activity_date ${sort}, a.activity_id ${sort}`,
+       ${orderBy}`,
       params
     );
 
@@ -115,7 +129,7 @@ router.get('/', attachOptionalUser, async (req, res, next) => {
       media: mediaMap.get(row.activity_id) || [],
     }));
 
-    // Also return distinct years for the year filter dropdown
+    // Distinct years and subjects for filter dropdowns
     const [yearRows] = await pool.execute(
       `SELECT DISTINCT YEAR(activity_date) AS year
        FROM activities
@@ -123,9 +137,17 @@ router.get('/', attachOptionalUser, async (req, res, next) => {
        ORDER BY year DESC`
     );
 
+    const [subjectRows] = await pool.execute(
+      `SELECT DISTINCT subject_name
+       FROM activities
+       ${isAdmin ? '' : "WHERE status = 'published'"}
+       ORDER BY subject_name ASC`
+    );
+
     return res.json({
       activities,
       years: yearRows.map((y) => y.year).filter(Boolean),
+      subjects: subjectRows.map((s) => s.subject_name).filter(Boolean),
     });
   } catch (err) {
     return next(err);
@@ -142,8 +164,8 @@ router.get('/:id', attachOptionalUser, async (req, res, next) => {
 
     const [rows] = await pool.execute(
       `SELECT a.activity_id, a.category_id, c.category_name, a.user_id, u.username AS author_name,
-              a.title, a.description, a.subject_name, a.activity_date, a.external_link,
-              a.status, a.created_at, a.updated_at
+              a.title, a.description, a.subject_name, a.activity_date, a.external_link, a.tags,
+              a.status, a.sort_order, a.created_at, a.updated_at
        FROM activities a
        INNER JOIN activity_categories c ON c.category_id = a.category_id
        INNER JOIN users u ON u.user_id = a.user_id
@@ -188,6 +210,10 @@ router.post('/', requireAdmin, async (req, res, next) => {
     const activityDate = normalizeDate(req.body?.activity_date);
     const categoryId = Number(req.body?.category_id);
     const externalLink = String(req.body?.external_link || '').trim() || null;
+    const tags = String(req.body?.tags || '').trim().slice(0, 255) || null;
+    const sortOrder = Number.isFinite(Number(req.body?.sort_order))
+      ? Math.trunc(Number(req.body.sort_order))
+      : 0;
     const status = req.body?.status === 'draft' ? 'draft' : 'published';
 
     if (!title || !subjectName || !activityDate || !Number.isInteger(categoryId)) {
@@ -210,8 +236,8 @@ router.post('/', requireAdmin, async (req, res, next) => {
 
       const [result] = await conn.execute(
         `INSERT INTO activities
-           (category_id, user_id, title, description, subject_name, activity_date, external_link, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+           (category_id, user_id, title, description, subject_name, activity_date, external_link, tags, status, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           categoryId,
           req.user.user_id,
@@ -220,7 +246,9 @@ router.post('/', requireAdmin, async (req, res, next) => {
           subjectName,
           activityDate,
           externalLink,
+          tags,
           status,
+          sortOrder,
         ]
       );
 
@@ -303,6 +331,10 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
     const activityDate = normalizeDate(req.body?.activity_date);
     const categoryId = Number(req.body?.category_id);
     const externalLink = String(req.body?.external_link || '').trim() || null;
+    const tags = String(req.body?.tags || '').trim().slice(0, 255) || null;
+    const sortOrder = Number.isFinite(Number(req.body?.sort_order))
+      ? Math.trunc(Number(req.body.sort_order))
+      : 0;
     const status = req.body?.status === 'draft' ? 'draft' : 'published';
 
     let removeMediaIds = [];
@@ -349,9 +381,20 @@ router.put('/:id', requireAdmin, async (req, res, next) => {
       await conn.execute(
         `UPDATE activities
          SET category_id = ?, title = ?, description = ?, subject_name = ?,
-             activity_date = ?, external_link = ?, status = ?
+             activity_date = ?, external_link = ?, tags = ?, status = ?, sort_order = ?
          WHERE activity_id = ?`,
-        [categoryId, title, description, subjectName, activityDate, externalLink, status, id]
+        [
+          categoryId,
+          title,
+          description,
+          subjectName,
+          activityDate,
+          externalLink,
+          tags,
+          status,
+          sortOrder,
+          id,
+        ]
       );
 
       if (removeMediaIds.length > 0) {

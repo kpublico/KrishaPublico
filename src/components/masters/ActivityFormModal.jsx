@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  Eye,
   FileText,
   ImagePlus,
   Trash2,
@@ -10,7 +11,19 @@ import {
 import { createActivity, updateActivity } from '../../api/mastersApi';
 
 const ALLOWED_IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp'];
-const ALLOWED_DOC_EXT = ['pdf', 'doc', 'docx', 'ppt', 'pptx'];
+const ALLOWED_DOC_EXT = [
+  'pdf',
+  'doc',
+  'docx',
+  'ppt',
+  'pptx',
+  'xls',
+  'xlsx',
+  'csv',
+  'txt',
+  'rtf',
+  'zip',
+];
 const MAX_BYTES = 10 * 1024 * 1024;
 
 function getExt(name) {
@@ -33,6 +46,8 @@ export function ActivityFormModal({
   const [activityDate, setActivityDate] = useState('');
   const [description, setDescription] = useState('');
   const [externalLink, setExternalLink] = useState('');
+  const [tags, setTags] = useState('');
+  const [sortOrder, setSortOrder] = useState('0');
   const [status, setStatus] = useState('published');
 
   const [selectedImages, setSelectedImages] = useState([]); // [{ file, previewUrl }]
@@ -60,6 +75,8 @@ export function ActivityFormModal({
       );
       setDescription(editingActivity.description || '');
       setExternalLink(editingActivity.external_link || '');
+      setTags(editingActivity.tags || '');
+      setSortOrder(String(editingActivity.sort_order ?? 0));
       setStatus(editingActivity.status === 'draft' ? 'draft' : 'published');
       setExistingMedia(editingActivity.media || []);
     } else {
@@ -69,6 +86,8 @@ export function ActivityFormModal({
       setActivityDate(new Date().toISOString().slice(0, 10));
       setDescription('');
       setExternalLink('');
+      setTags('');
+      setSortOrder('0');
       setStatus('published');
       setExistingMedia([]);
     }
@@ -100,6 +119,7 @@ export function ActivityFormModal({
     setError('');
 
     const valid = [];
+    const existingKeys = new Set(selectedImages.map((i) => `${i.file.name}:${i.file.size}`));
     for (const file of files) {
       const ext = getExt(file.name);
       if (!ALLOWED_IMAGE_EXT.includes(ext)) {
@@ -110,6 +130,12 @@ export function ActivityFormModal({
         setError(`"${file.name}" exceeds the 10 MB limit.`);
         continue;
       }
+      const key = `${file.name}:${file.size}`;
+      if (existingKeys.has(key)) {
+        setError(`"${file.name}" is already selected.`);
+        continue;
+      }
+      existingKeys.add(key);
       valid.push({ file, previewUrl: URL.createObjectURL(file) });
     }
     setSelectedImages((prev) => [...prev, ...valid].slice(0, 8));
@@ -121,16 +147,25 @@ export function ActivityFormModal({
     setError('');
 
     const valid = [];
+    const existingKeys = new Set(selectedDocs.map((f) => `${f.name}:${f.size}`));
     for (const file of files) {
       const ext = getExt(file.name);
       if (!ALLOWED_DOC_EXT.includes(ext)) {
-        setError(`"${file.name}" is not a supported document. Use PDF, DOC, DOCX, PPT, or PPTX.`);
+        setError(
+          `"${file.name}" is not a supported document. Use PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, CSV, TXT, RTF, or ZIP.`
+        );
         continue;
       }
       if (file.size > MAX_BYTES) {
         setError(`"${file.name}" exceeds the 10 MB limit.`);
         continue;
       }
+      const key = `${file.name}:${file.size}`;
+      if (existingKeys.has(key)) {
+        setError(`"${file.name}" is already attached.`);
+        continue;
+      }
+      existingKeys.add(key);
       valid.push(file);
     }
     setSelectedDocs((prev) => [...prev, ...valid].slice(0, 6));
@@ -170,6 +205,8 @@ export function ActivityFormModal({
     formData.append('activity_date', activityDate);
     formData.append('description', description.trim());
     formData.append('external_link', externalLink.trim());
+    formData.append('tags', tags.trim());
+    formData.append('sort_order', sortOrder || '0');
     formData.append('status', status);
 
     if (isEdit && removeMediaIds.length > 0) {
@@ -358,6 +395,43 @@ export function ActivityFormModal({
             />
           </div>
 
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="act-tags"
+                className="block text-xs font-ui uppercase tracking-wider text-[var(--text-secondary)] font-semibold mb-1.5"
+              >
+                Optional Tags (comma-separated)
+              </label>
+              <input
+                id="act-tags"
+                type="text"
+                value={tags}
+                onChange={(e) => setTags(e.target.value)}
+                placeholder="e.g., MSIT, Research, Database"
+                maxLength={255}
+                className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--steel-blue)] focus:ring-2 focus:ring-[var(--steel-blue)]/25"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="act-sort-order"
+                className="block text-xs font-ui uppercase tracking-wider text-[var(--text-secondary)] font-semibold mb-1.5"
+              >
+                Custom Display Order
+              </label>
+              <input
+                id="act-sort-order"
+                type="number"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+                placeholder="0"
+                className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--steel-blue)] focus:ring-2 focus:ring-[var(--steel-blue)]/25"
+              />
+            </div>
+          </div>
+
           <div>
             <label
               htmlFor="act-link"
@@ -472,7 +546,7 @@ export function ActivityFormModal({
           <div className="space-y-3 pt-2 border-t border-[var(--border-subtle)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-ui uppercase tracking-wider text-[var(--text-secondary)] font-semibold">
-                Attach Documents (PDF, DOC, DOCX, PPT, PPTX · max 10 MB each)
+                Attach Documents (PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, CSV, TXT, RTF, ZIP · max 10 MB)
               </p>
               <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-soft)] border border-[var(--border-subtle)] hover:border-[var(--steel-blue)] text-xs font-semibold text-[var(--text-primary)] cursor-pointer">
                 <Upload className="w-4 h-4 text-[var(--accent-deep)]" />
@@ -480,7 +554,7 @@ export function ActivityFormModal({
                 <input
                   type="file"
                   multiple
-                  accept=".pdf,.doc,.docx,.ppt,.pptx"
+                  accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,.rtf,.zip"
                   onChange={handleDocPick}
                   className="hidden"
                 />
@@ -503,14 +577,31 @@ export function ActivityFormModal({
                         {getExt(file.name)}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => removeNewDoc(idx)}
-                      aria-label={`Remove ${file.name}`}
-                      className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {getExt(file.name) === 'pdf' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const url = URL.createObjectURL(file);
+                            window.open(url, '_blank', 'noopener,noreferrer');
+                          }}
+                          aria-label={`Preview ${file.name}`}
+                          title="Preview PDF"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border-subtle)] text-[var(--accent-deep)] hover:border-[var(--steel-blue)] text-[11px] font-semibold cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Preview</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeNewDoc(idx)}
+                        aria-label={`Remove ${file.name}`}
+                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>

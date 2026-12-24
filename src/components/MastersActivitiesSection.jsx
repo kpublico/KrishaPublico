@@ -6,6 +6,7 @@ import {
   Database,
   ExternalLink,
   FileText,
+  FolderCog,
   GraduationCap,
   Image as ImageIcon,
   Lock,
@@ -27,6 +28,7 @@ import { Reveal } from './Reveal';
 import { ActivityDetailModal } from './masters/ActivityDetailModal';
 import { AdminLoginModal } from './masters/AdminLoginModal';
 import { ActivityFormModal } from './masters/ActivityFormModal';
+import { CategoryManagerModal } from './masters/CategoryManagerModal';
 
 function formatShortDate(dateStr) {
   if (!dateStr) return '—';
@@ -44,6 +46,7 @@ export function MastersActivitiesSection() {
   const [categories, setCategories] = useState([]);
   const [activities, setActivities] = useState([]);
   const [years, setYears] = useState([]);
+  const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [staticMode, setStaticMode] = useState(false);
   const [snapshotActivities, setSnapshotActivities] = useState([]);
@@ -53,13 +56,16 @@ export function MastersActivitiesSection() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedSubject, setSelectedSubject] = useState('all');
   const [selectedYear, setSelectedYear] = useState('all');
+  const [selectedStatus, setSelectedStatus] = useState('all');
   const [sortOrder, setSortOrder] = useState('newest');
 
   // Auth & Modals
   const [currentUser, setCurrentUser] = useState(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const [categoryManagerOpen, setCategoryManagerOpen] = useState(false);
   const [editingActivity, setEditingActivity] = useState(null);
   const [viewingActivity, setViewingActivity] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -109,11 +115,14 @@ export function MastersActivitiesSection() {
       const data = await fetchActivities({
         search: debouncedSearch,
         category_id: selectedCategory,
+        subject: selectedSubject,
         year: selectedYear,
+        status: isAdmin ? selectedStatus : undefined,
         sort: sortOrder,
       });
       setActivities(data.activities || []);
       setYears(data.years || []);
+      setSubjects(data.subjects || []);
       setStaticMode(false);
       setApiOffline(false);
     } catch {
@@ -128,6 +137,9 @@ export function MastersActivitiesSection() {
           setSnapshotActivities(baseActivities);
           setCategories(snap.categories || []);
           setYears(snap.years || []);
+          setSubjects(
+            Array.from(new Set(baseActivities.map((a) => a.subject_name).filter(Boolean))).sort()
+          );
         }
 
         const q = debouncedSearch.toLowerCase();
@@ -136,16 +148,23 @@ export function MastersActivitiesSection() {
             if (selectedCategory !== 'all' && String(a.category_id) !== String(selectedCategory)) {
               return false;
             }
+            if (selectedSubject !== 'all' && String(a.subject_name || '') !== selectedSubject) {
+              return false;
+            }
             if (selectedYear !== 'all' && String(a.activity_date || '').slice(0, 4) !== String(selectedYear)) {
               return false;
             }
             if (q) {
-              const hay = `${a.title || ''} ${a.description || ''} ${a.subject_name || ''} ${a.category_name || ''}`.toLowerCase();
+              const hay = `${a.title || ''} ${a.description || ''} ${a.subject_name || ''} ${a.category_name || ''} ${a.tags || ''}`.toLowerCase();
               return hay.includes(q);
             }
             return true;
           })
           .sort((a, b) => {
+            if (sortOrder === 'custom') {
+              const diff = (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+              if (diff !== 0) return diff;
+            }
             const cmp = String(a.activity_date || '').localeCompare(String(b.activity_date || ''));
             return sortOrder === 'oldest' ? cmp : -cmp;
           });
@@ -160,7 +179,16 @@ export function MastersActivitiesSection() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, selectedCategory, selectedYear, sortOrder, snapshotActivities]);
+  }, [
+    debouncedSearch,
+    selectedCategory,
+    selectedSubject,
+    selectedYear,
+    selectedStatus,
+    sortOrder,
+    isAdmin,
+    snapshotActivities,
+  ]);
 
   useEffect(() => {
     loadActivities();
@@ -242,6 +270,14 @@ export function MastersActivitiesSection() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => setCategoryManagerOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl navy-card text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--steel-blue)] cursor-pointer"
+                  >
+                    <FolderCog className="w-3.5 h-3.5 text-[var(--accent-deep)]" />
+                    <span>Categories</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleLogout}
                     className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl navy-card text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--steel-blue)] cursor-pointer"
                   >
@@ -277,25 +313,42 @@ export function MastersActivitiesSection() {
         <div className="navy-card rounded-2xl p-4 sm:p-5 mb-8 space-y-4">
           <div className="grid md:grid-cols-12 gap-3.5">
             {/* Search */}
-            <div className="md:col-span-6 relative">
+            <div className={`${isAdmin ? 'md:col-span-4' : 'md:col-span-5'} relative`}>
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search activity title, course, or description..."
+                placeholder="Search title, course, tag, or description..."
                 aria-label="Search Master's activities"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--steel-blue)] focus:ring-2 focus:ring-[var(--steel-blue)]/25"
               />
             </div>
 
+            {/* Subject Filter */}
+            <div className={isAdmin ? 'md:col-span-2' : 'md:col-span-3'}>
+              <select
+                value={selectedSubject}
+                onChange={(e) => setSelectedSubject(e.target.value)}
+                aria-label="Filter by subject or course"
+                className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--steel-blue)]"
+              >
+                <option value="all">All Subjects</option>
+                {subjects.map((subj) => (
+                  <option key={subj} value={subj}>
+                    {subj}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {/* Year Filter */}
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
                 aria-label="Filter by year"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--steel-blue)]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--steel-blue)]"
               >
                 <option value="all">All Years</option>
                 {years.map((yr) => (
@@ -306,16 +359,33 @@ export function MastersActivitiesSection() {
               </select>
             </div>
 
+            {/* Status Filter (Admin only) */}
+            {isAdmin && (
+              <div className="md:col-span-2">
+                <select
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  aria-label="Filter by visibility status"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--steel-blue)]"
+                >
+                  <option value="all">All Status</option>
+                  <option value="published">Published</option>
+                  <option value="draft">Drafts</option>
+                </select>
+              </div>
+            )}
+
             {/* Sort Order */}
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <select
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value)}
                 aria-label="Sort activities"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--steel-blue)]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--steel-blue)]"
               >
-                <option value="newest">Sort: Newest First</option>
-                <option value="oldest">Sort: Oldest First</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="custom">Custom Order</option>
               </select>
             </div>
           </div>
@@ -489,6 +559,24 @@ export function MastersActivitiesSection() {
                             {activity.description}
                           </p>
                         )}
+
+                        {activity.tags && (
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {String(activity.tags)
+                              .split(',')
+                              .map((t) => t.trim())
+                              .filter(Boolean)
+                              .slice(0, 4)
+                              .map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="px-2 py-0.5 rounded-full text-[10px] font-ui font-medium bg-[var(--bg-primary)] text-[var(--text-muted)] border border-[var(--border-subtle)]"
+                                >
+                                  #{tag}
+                                </span>
+                              ))}
+                          </div>
+                        )}
                       </div>
 
                       {/* Actions */}
@@ -569,6 +657,19 @@ export function MastersActivitiesSection() {
         editingActivity={editingActivity}
         onClose={() => setFormOpen(false)}
         onSaved={handleSaved}
+      />
+
+      <CategoryManagerModal
+        open={categoryManagerOpen}
+        categories={categories}
+        onClose={() => setCategoryManagerOpen(false)}
+        onChanged={(msg) => {
+          showToast(msg);
+          fetchCategories()
+            .then((res) => setCategories(res.categories || []))
+            .catch(() => {});
+          loadActivities();
+        }}
       />
 
       {/* Delete Confirmation Modal */}

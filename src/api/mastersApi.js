@@ -36,11 +36,32 @@ export async function createCategory(payload) {
   return parseResponse(res);
 }
 
+export async function updateCategory(id, payload) {
+  const res = await fetch(`${API_BASE}/categories/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  return parseResponse(res);
+}
+
+export async function deleteCategory(id) {
+  const res = await fetch(`${API_BASE}/categories/${id}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  return parseResponse(res);
+}
+
 export async function fetchActivities(params = {}) {
   const query = new URLSearchParams();
   if (params.search) query.set('search', params.search);
   if (params.category_id && params.category_id !== 'all') {
     query.set('category_id', String(params.category_id));
+  }
+  if (params.subject && params.subject !== 'all') {
+    query.set('subject', String(params.subject));
   }
   if (params.year && params.year !== 'all') query.set('year', String(params.year));
   if (params.sort) query.set('sort', params.sort);

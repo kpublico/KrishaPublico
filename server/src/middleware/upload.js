@@ -22,14 +22,34 @@ export const ALLOWED_IMAGE_MIME = new Set([
   'image/webp',
 ]);
 
-export const ALLOWED_DOC_EXT = new Set(['.pdf', '.doc', '.docx', '.ppt', '.pptx']);
+export const ALLOWED_DOC_EXT = new Set([
+  '.pdf',
+  '.doc',
+  '.docx',
+  '.ppt',
+  '.pptx',
+  '.xls',
+  '.xlsx',
+  '.csv',
+  '.txt',
+  '.rtf',
+  '.zip',
+]);
 export const ALLOWED_DOC_MIME = new Set([
   'application/pdf',
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'application/vnd.ms-powerpoint',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  'application/octet-stream', // fallback when some browsers omit Office MIME; still checked by extension
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/csv',
+  'text/plain',
+  'application/rtf',
+  'text/rtf',
+  'application/zip',
+  'application/x-zip-compressed',
+  'application/octet-stream', // fallback when some browsers omit MIME; still checked by extension
 ]);
 
 const MAX_MB = Number(process.env.MAX_FILE_SIZE_MB || 10);
@@ -78,7 +98,9 @@ const fileFilter = (_req, file, cb) => {
   if (file.fieldname === 'documents') {
     if (!ALLOWED_DOC_EXT.has(ext) || !ALLOWED_DOC_MIME.has(mime)) {
       return cb(
-        new Error('Only PDF, DOC, DOCX, PPT, and PPTX files are permitted for documents.')
+        new Error(
+          'Only PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, CSV, TXT, RTF, and ZIP files are permitted for documents.'
+        )
       );
     }
     return cb(null, true);

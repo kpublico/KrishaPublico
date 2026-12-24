@@ -3,8 +3,10 @@ import {
   BookOpen,
   Calendar,
   ExternalLink,
+  Eye,
   FileText,
   Pencil,
+  Tag,
   Trash2,
   X,
   Download,
@@ -32,9 +34,11 @@ export function ActivityDetailModal({
   onDelete,
 }) {
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [previewDoc, setPreviewDoc] = useState(null);
 
   useEffect(() => {
     setActiveImageIdx(0);
+    setPreviewDoc(null);
   }, [activity?.activity_id]);
 
   useEffect(() => {
@@ -56,6 +60,10 @@ export function ActivityDetailModal({
   const images = (activity.media || []).filter((m) => m.media_type === 'image');
   const documents = (activity.media || []).filter((m) => m.media_type === 'document');
   const currentImage = images[activeImageIdx] || null;
+  const tagList = String(activity.tags || '')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
 
   return (
     <div
@@ -114,6 +122,20 @@ export function ActivityDetailModal({
               <span>{formatDate(activity.activity_date)}</span>
             </span>
           </div>
+
+          {tagList.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Tag className="w-3.5 h-3.5 text-[var(--steel-blue)] shrink-0" />
+              {tagList.map((tag) => (
+                <span
+                  key={tag}
+                  className="px-2.5 py-0.5 rounded-full text-[11px] font-ui font-medium bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* Responsive Image Gallery */}
           {images.length > 0 && (
@@ -194,31 +216,82 @@ export function ActivityDetailModal({
                 Attached Documents ({documents.length})
               </h4>
               <div className="grid sm:grid-cols-2 gap-3">
-                {documents.map((doc) => (
-                  <a
-                    key={doc.media_id}
-                    href={doc.file_path}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] hover:border-[var(--steel-blue)] transition-all"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-[var(--accent-deep)] shrink-0">
-                        <FileText className="w-4 h-4" />
+                {documents.map((doc) => {
+                  const ext = String(doc.file_name || '').split('.').pop().toLowerCase();
+                  const isPdf = ext === 'pdf';
+                  return (
+                    <div
+                      key={doc.media_id}
+                      className="flex items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] hover:border-[var(--steel-blue)] transition-all"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-[var(--accent-deep)] shrink-0">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                            {doc.file_name}
+                          </p>
+                          <p className="text-[11px] font-ui text-[var(--text-muted)] uppercase truncate">
+                            {ext || 'FILE'}
+                          </p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
-                          {doc.file_name}
-                        </p>
-                        <p className="text-[11px] font-ui text-[var(--text-muted)] uppercase truncate">
-                          {doc.file_name.split('.').pop() || 'FILE'}
-                        </p>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {isPdf && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewDoc((prev) =>
+                                prev?.media_id === doc.media_id ? null : doc
+                              )
+                            }
+                            aria-label={`Preview ${doc.file_name}`}
+                            title="Preview PDF"
+                            className="p-2 rounded-lg border border-[var(--border-subtle)] text-[var(--accent-deep)] hover:border-[var(--steel-blue)] hover:text-[var(--text-primary)] cursor-pointer"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                        )}
+                        <a
+                          href={doc.file_path}
+                          download={doc.file_name}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Download ${doc.file_name}`}
+                          title="Open or download file"
+                          className="p-2 rounded-lg border border-[var(--border-subtle)] text-[var(--steel-blue)] hover:border-[var(--steel-blue)] hover:text-[var(--text-primary)]"
+                        >
+                          <Download className="w-4 h-4" />
+                        </a>
                       </div>
                     </div>
-                    <Download className="w-4 h-4 text-[var(--steel-blue)] group-hover:text-[var(--text-primary)] shrink-0" />
-                  </a>
-                ))}
+                  );
+                })}
               </div>
+
+              {previewDoc && (
+                <div className="rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-primary)]">
+                  <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
+                    <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                      Preview: {previewDoc.file_name}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewDoc(null)}
+                      aria-label="Close PDF preview"
+                      className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <iframe
+                    src={previewDoc.file_path}
+                    title={`PDF Preview: ${previewDoc.file_name}`}
+                    className="w-full h-[420px] sm:h-[520px] bg-white"
+                  />
+                </div>
+              )}
             </div>
           )}
 
