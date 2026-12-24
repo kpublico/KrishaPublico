@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import { SocialIcon } from './SocialIcons';
+import { BrandLogo } from './BrandLogo';
 
 export function Footer() {
   const [showTop, setShowTop] = useState(false);
@@ -22,17 +23,14 @@ export function Footer() {
       <footer className="relative bg-[#101C2C] text-[#F4F6F8] border-t border-[#1C3048]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-[#C7D0DA]/15">
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <a
                 href="#home"
-                className="font-display text-2xl font-extrabold tracking-tight text-[#F4F6F8] inline-block"
+                className="group inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8FA8C3] rounded-xl"
+                aria-label="Krisha Publico Home"
               >
-                {siteConfig.brand.monogram}
-                <span className="text-[#8FA8C3]">.</span>
+                <BrandLogo variant="full" tone="dark" size={44} />
               </a>
-              <p className="text-sm text-[#C7D0DA]">
-                {siteConfig.brand.monogram}. – {siteConfig.brand.fullName}
-              </p>
               <p className="font-ui text-xs tracking-wide text-[#8FA8C3]">
                 “{siteConfig.brand.heroQuote}”
               </p>

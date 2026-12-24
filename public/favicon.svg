@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <rect width="64" height="64" rx="16" fill="#101C2C"/>
-  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#8FA8C3" stroke-opacity="0.7" stroke-width="1.75"/>
-  <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#F4F6F8" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="22" letter-spacing="-0.5">KAP<tspan fill="#8FA8C3">.</tspan></text>
+  <rect x="2.25" y="2.25" width="59.5" height="59.5" rx="13.75" stroke="#8FA8C3" stroke-opacity="0.55" stroke-width="1.5"/>
+  <!-- Shared vertical spine -->
+  <path d="M18.5 16.5V47.5" stroke="#F4F6F8" stroke-width="4.2" stroke-linecap="round"/>
+  <!-- Architectural P bowl with editorial gap -->
+  <path d="M18.5 16.5H31.5C38.8 16.5 43.8 20.6 43.8 26.5C43.8 32.4 38.8 36.2 31.5 36.2H25.2" stroke="#F4F6F8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- K lower diagonal leg -->
+  <path d="M27.8 33.4L42.2 47.5" stroke="#8FA8C3" stroke-width="4.2" stroke-linecap="round"/>
+  <!-- Precision node dot -->
+  <circle cx="48.5" cy="46.2" r="2.9" fill="#8FA8C3"/>
 </svg>

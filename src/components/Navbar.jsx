@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Menu, Moon, Sun, X, Download, Loader2 } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import { downloadGeneratedCv } from '../utils/generateCvPdf';
+import { BrandLogo } from './BrandLogo';
 
 export function Navbar({ activeSection, theme, toggleTheme }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -47,20 +48,17 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
-          {/* Brand Logo: KAP. */}
+          {/* Brand Logo: Original KP Monogram */}
           <a
             href="#home"
             onClick={handleNavClick}
-            className="group flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--steel-blue)] rounded-lg"
-            aria-label="KAP. — Krisha Arellano Publico Home"
+            className="group flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--steel-blue)] rounded-xl shrink-0"
+            aria-label="KP — Krisha Arellano Publico Home"
           >
-            <span className="font-display text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
+            <BrandLogo variant="icon" tone="auto" size={38} />
+            <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)] hidden sm:inline">
               {siteConfig.brand.monogram}
               <span className="text-[var(--steel-blue)]">.</span>
-            </span>
-            <span className="hidden 2xl:inline-block h-4 w-px bg-[var(--border-subtle)]" />
-            <span className="hidden 2xl:inline-block font-ui text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors">
-              {siteConfig.brand.subBrandTagline}
             </span>
           </a>
 

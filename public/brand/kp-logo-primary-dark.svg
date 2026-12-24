@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 64" fill="none">
+  <!-- Primary Horizontal Logo — Dark Backgrounds (Transparent) -->
+  <g>
+    <rect x="3" y="3" width="58" height="58" rx="15" stroke="#8FA8C3" stroke-opacity="0.55" stroke-width="1.75"/>
+    <path d="M47 11H52.5V16.5" stroke="#8FA8C3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18.5 16.5V47.5" stroke="#F4F6F8" stroke-width="4.1" stroke-linecap="round"/>
+    <path d="M18.5 16.5H31.5C38.8 16.5 43.8 20.6 43.8 26.5C43.8 32.4 38.8 36.2 31.5 36.2H25.2" stroke="#F4F6F8" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27.8 33.4L42.2 47.5" stroke="#8FA8C3" stroke-width="4.1" stroke-linecap="round"/>
+    <circle cx="48.5" cy="46.2" r="2.8" fill="#8FA8C3"/>
+  </g>
+  <line x1="78" y1="16" x2="78" y2="48" stroke="#C7D0DA" stroke-opacity="0.28" stroke-width="1.25"/>
+  <text x="94" y="31" fill="#F4F6F8" font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-weight="800" font-size="18.5" letter-spacing="1.4">KRISHA PUBLICO</text>
+  <text x="94" y="47" fill="#8FA8C3" font-family="'DM Sans', 'Inter', system-ui, sans-serif" font-weight="600" font-size="9.5" letter-spacing="2.6">IT PROFESSIONAL · EDUCATOR</text>
+</svg>
