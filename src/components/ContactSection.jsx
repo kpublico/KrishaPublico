@@ -78,40 +78,42 @@ export function ContactSection() {
       return;
     }
 
-    const endpoint = siteConfig.contact.formEndpoint?.trim();
+    const endpoint =
+      siteConfig.contact.formEndpoint?.trim() ||
+      `https://formsubmit.co/ajax/${siteConfig.contact.emailPlaceholder}`;
 
-    if (endpoint) {
-      setStatus('submitting');
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            name: formData.fullName.trim(),
-            email: formData.email.trim(),
-            subject: formData.subject.trim(),
-            message: formData.message.trim(),
-          }),
-        });
+    setStatus('submitting');
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.fullName.trim(),
+          email: formData.email.trim(),
+          _subject: `[Portfolio Inquiry] ${formData.subject.trim()}`,
+          subject: formData.subject.trim(),
+          message: formData.message.trim(),
+          _captcha: 'false',
+        }),
+      });
 
-        if (!res.ok) throw new Error('Submission failed');
-
-        setStatus('sent');
-        setStatusMessage('Thank you! Your message has been sent successfully.');
-        setFormData(initialForm);
-      } catch {
-        setStatus('error');
-        setStatusMessage(
-          'Unable to reach the configured form endpoint. You can open your email client or copy your message below.'
-        );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === 'false' || data.success === false) {
+        throw new Error(data.message || 'Submission failed');
       }
-    } else {
-      setStatus('fallback');
+
+      setStatus('sent');
       setStatusMessage(
-        'Your inquiry is validated and ready! Configure VITE_CONTACT_ENDPOINT (e.g. Formspree) for direct server delivery, or click below to send via your email app.'
+        'Thank you! Your message has been sent successfully to Krisha. You will receive a reply via email soon.'
+      );
+      setFormData(initialForm);
+    } catch {
+      setStatus('error');
+      setStatusMessage(
+        'We could not send your message directly right now. Please click below to send it through your email app or copy your message.'
       );
     }
   };
@@ -387,8 +389,8 @@ export function ContactSection() {
 
               <div className="pt-1 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-xs text-[#C7D0DA]/80">
-                  Supports Formspree / Web3Forms via{' '}
-                  <code className="font-ui text-[#8FA8C3]">VITE_CONTACT_ENDPOINT</code>
+                  Messages are delivered directly to{' '}
+                  <span className="font-ui text-[#8FA8C3]">{siteConfig.contact.emailPlaceholder}</span>
                 </p>
 
                 <button
