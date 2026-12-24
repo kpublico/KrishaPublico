@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import {
@@ -54,19 +55,28 @@ export function CvPreviewModal({ open, onClose }) {
     [onClose]
   );
 
+  // Lock page scroll only while open, restoring exact scroll position on close
+  useEffect(() => {
+    if (!open) return undefined;
+    scrollYRef.current = window.scrollY;
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow || '';
+      document.documentElement.style.overflow = originalHtmlOverflow || '';
+      window.scrollTo({ top: scrollYRef.current, behavior: 'instant' });
+    };
+  }, [open]);
+
   // Generate the PDF once per open (reused for BOTH preview & download)
   useEffect(() => {
     if (!open) return undefined;
     let active = true;
     let createdUrl = '';
     let loadedPdf = null;
-
-    // Remember exact scroll position before locking scroll
-    scrollYRef.current = window.scrollY;
-    const originalBodyOverflow = document.body.style.overflow;
-    const originalHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
 
     setLoading(true);
     setError('');
@@ -109,9 +119,6 @@ export function CvPreviewModal({ open, onClose }) {
 
     return () => {
       active = false;
-      document.body.style.overflow = originalBodyOverflow || '';
-      document.documentElement.style.overflow = originalHtmlOverflow || '';
-      window.scrollTo({ top: scrollYRef.current, behavior: 'instant' });
       if (renderTaskRef.current) {
         try {
           renderTaskRef.current.cancel();
@@ -324,16 +331,16 @@ export function CvPreviewModal({ open, onClose }) {
     link.remove();
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-[#101C2C]/80 backdrop-blur-sm animate-[heroFadeUp_220ms_ease-out]"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-5 bg-[#101C2C]/80 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cv-modal-title"
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-5xl h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl bg-[var(--surface-card)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
+        className="w-full max-w-5xl h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl bg-[var(--surface-card)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden animate-[heroFadeUp_220ms_ease-out]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -519,6 +526,7 @@ export function CvPreviewModal({ open, onClose }) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
