@@ -1,14 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <!-- Transparent KP Icon Monogram — Dark Backgrounds -->
-  <rect x="3" y="3" width="58" height="58" rx="15" stroke="#8FA8C3" stroke-opacity="0.55" stroke-width="1.75"/>
-  <!-- Subtle corner coordinate tick (tech precision accent) -->
-  <path d="M47 11H52.5V16.5" stroke="#8FA8C3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Shared vertical spine -->
-  <path d="M18.5 16.5V47.5" stroke="#F4F6F8" stroke-width="4.1" stroke-linecap="round"/>
-  <!-- Architectural P bowl with editorial breathing gap -->
-  <path d="M18.5 16.5H31.5C38.8 16.5 43.8 20.6 43.8 26.5C43.8 32.4 38.8 36.2 31.5 36.2H25.2" stroke="#F4F6F8" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- K lower diagonal leg -->
-  <path d="M27.8 33.4L42.2 47.5" stroke="#8FA8C3" stroke-width="4.1" stroke-linecap="round"/>
-  <!-- Precision node dot -->
-  <circle cx="48.5" cy="46.2" r="2.8" fill="#8FA8C3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- User's KP Monogram — Dark Backgrounds (Transparent) -->
+  <!-- Left vertical bar of K (beveled ends) -->
+  <polygon points="29,21 31.8,24.2 31.8,56.8 29,53.6" fill="#F4F6F8"/>
+  <!-- K chevron + right vertical stem -->
+  <path d="M55.2 15.8 L35.2 38.4 L55.4 64.2 V85.8" stroke="#F4F6F8" stroke-width="2.8" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/>
+  <!-- P vertical stem + open sweeping circular arch -->
+  <path d="M49.2 81.2 V46.8 C49.2 35.8 57.8 30.8 66.2 32.8 C74.8 34.8 78.6 43.2 76.2 51.8 C74.8 56.8 71.8 60.2 68.4 62.6" stroke="#F4F6F8" stroke-width="2.8" stroke-linecap="butt" stroke-linejoin="round" fill="none"/>
 </svg>

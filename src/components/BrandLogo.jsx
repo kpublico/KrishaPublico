@@ -1,87 +1,73 @@
 import React from 'react';
 
 /**
- * Original Krisha Publico (KP) architectural monogram logo.
+ * Krisha Publico's chosen minimalist geometric KP line-art logo.
+ * Infinitely sharp vector SVG traced faithfully from her approved mark.
+ *
  * Variants:
- * - "icon": square monogram mark (great for navbar, avatar, favicon contexts)
- * - "full": monogram mark paired with KRISH A PUBLICO editorial wordmark
+ * - "icon": standalone KP line-art mark (navbar / compact header)
+ * - "full": KP mark paired with KRISHA PUBLICO editorial wordmark (footer / branding)
  * Tones:
  * - "auto": adapts automatically to light/dark portfolio theme via CSS variables
- * - "light": explicit dark-ink styling for light surfaces
- * - "dark": explicit soft-white styling for Midnight Navy / dark surfaces
+ * - "light": dark ink (#101C2C) for light surfaces
+ * - "dark": soft white (#F4F6F8) for Midnight Navy / dark surfaces
  */
-export function BrandLogo({ variant = 'icon', tone = 'auto', size = 38, className = '' }) {
-  const strokePrimary =
+export function BrandLogo({ variant = 'icon', tone = 'auto', size = 40, className = '' }) {
+  const strokeColor =
     tone === 'dark'
       ? '#F4F6F8'
       : tone === 'light'
         ? '#101C2C'
         : 'var(--text-primary)';
-  const accent = '#8FA8C3';
-  const dotFill =
-    tone === 'dark' ? '#8FA8C3' : tone === 'light' ? '#101C2C' : 'var(--steel-blue)';
   const subtitleColor =
-    tone === 'dark' ? '#8FA8C3' : tone === 'light' ? 'rgba(28, 48, 72, 0.72)' : 'var(--text-muted)';
+    tone === 'dark'
+      ? '#8FA8C3'
+      : tone === 'light'
+        ? 'rgba(28, 48, 72, 0.72)'
+        : 'var(--text-muted)';
 
-  const monogram = (
+  const mark = (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="18 10 66 80"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className="shrink-0 transition-transform duration-300 group-hover:scale-[1.03]"
+      className="shrink-0 transition-transform duration-300 group-hover:scale-[1.04]"
     >
-      <rect
-        x="3"
-        y="3"
-        width="58"
-        height="58"
-        rx="15"
-        stroke={accent}
-        strokeOpacity="0.65"
-        strokeWidth="1.75"
-      />
+      {/* Left vertical bar of K (beveled ends) */}
+      <polygon points="29,21 31.8,24.2 31.8,56.8 29,53.6" fill={strokeColor} />
+      {/* K chevron + right vertical stem */}
       <path
-        d="M47 11H52.5V16.5"
-        stroke={accent}
-        strokeWidth="1.6"
-        strokeLinecap="round"
+        d="M55.2 15.8 L35.2 38.4 L55.4 64.2 V85.8"
+        stroke={strokeColor}
+        strokeWidth="2.9"
+        strokeLinecap="butt"
+        strokeLinejoin="miter"
+        fill="none"
+      />
+      {/* P vertical stem + open sweeping circular arch */}
+      <path
+        d="M49.2 81.2 V46.8 C49.2 35.8 57.8 30.8 66.2 32.8 C74.8 34.8 78.6 43.2 76.2 51.8 C74.8 56.8 71.8 60.2 68.4 62.6"
+        stroke={strokeColor}
+        strokeWidth="2.9"
+        strokeLinecap="butt"
         strokeLinejoin="round"
+        fill="none"
       />
-      <path
-        d="M18.5 16.5V47.5"
-        stroke={strokePrimary}
-        strokeWidth="4.1"
-        strokeLinecap="round"
-      />
-      <path
-        d="M18.5 16.5H31.5C38.8 16.5 43.8 20.6 43.8 26.5C43.8 32.4 38.8 36.2 31.5 36.2H25.2"
-        stroke={strokePrimary}
-        strokeWidth="4.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M27.8 33.4L42.2 47.5"
-        stroke={accent}
-        strokeWidth="4.1"
-        strokeLinecap="round"
-      />
-      <circle cx="48.5" cy="46.2" r="2.8" fill={dotFill} />
     </svg>
   );
 
   if (variant === 'icon') {
-    return <span className={`inline-flex items-center ${className}`}>{monogram}</span>;
+    return <span className={`inline-flex items-center ${className}`}>{mark}</span>;
   }
 
   return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
-      {monogram}
+    <span className={`inline-flex items-center gap-3.5 ${className}`}>
+      {mark}
       <span
-        className="h-7 w-px shrink-0"
+        className="h-8 w-px shrink-0"
         style={{
           backgroundColor:
             tone === 'dark' ? 'rgba(199, 208, 218, 0.25)' : 'var(--border-subtle)',
@@ -90,13 +76,13 @@ export function BrandLogo({ variant = 'icon', tone = 'auto', size = 38, classNam
       />
       <span className="flex flex-col leading-none">
         <span
-          className="font-display text-sm sm:text-[15px] font-extrabold tracking-[0.09em] whitespace-nowrap"
-          style={{ color: strokePrimary }}
+          className="font-display text-sm sm:text-[15px] font-extrabold tracking-[0.11em] whitespace-nowrap"
+          style={{ color: strokeColor }}
         >
           KRISHA PUBLICO
         </span>
         <span
-          className="font-ui text-[9px] font-semibold uppercase tracking-[0.22em] mt-1 whitespace-nowrap"
+          className="font-ui text-[9px] font-semibold uppercase tracking-[0.22em] mt-1.5 whitespace-nowrap"
           style={{ color: subtitleColor }}
         >
           IT Professional · Educator
