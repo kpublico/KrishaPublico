@@ -183,7 +183,7 @@ export function Hero() {
                 </div>
                 <p
                   key={slideCaption}
-                  className="hero-enter mt-3 min-h-[1.25rem] text-center font-ui text-xs sm:text-[13px] tracking-[0.14em] uppercase text-[var(--accent-deep)] font-medium"
+                  className="hero-enter font-caption-script mt-3.5 min-h-[2rem] text-center text-2xl sm:text-[26px] text-[var(--text-secondary)] font-normal"
                 >
                   {slideCaption}
                 </p>

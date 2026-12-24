@@ -87,6 +87,17 @@ html.dark {
     letter-spacing: 0.04em;
   }
 
+  .font-caption-script {
+    font-family: 'Allura', 'Brush Script MT', cursive;
+    letter-spacing: 0.025em;
+    line-height: 1.3;
+    text-shadow: 0 1px 2px rgba(16, 28, 44, 0.08);
+  }
+
+  html.dark .font-caption-script {
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+
   body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
