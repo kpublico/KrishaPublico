@@ -1,7 +1,13 @@
 const API_BASE = `${(import.meta.env.VITE_API_URL || '').replace(/\/$/, '')}/api`;
 
 async function parseResponse(res) {
-  const data = await res.json().catch(() => ({}));
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const error = new Error('API endpoint did not return JSON');
+    error.status = res.status || 502;
+    throw error;
+  }
+  const data = await res.json();
   if (!res.ok) {
     const error = new Error(data.error || `Request failed (${res.status})`);
     error.status = res.status;
