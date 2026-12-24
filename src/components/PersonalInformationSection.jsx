@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Phone, User, Users } from 'lucide-react';
+import { User, Users } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import { SectionHeader } from './SectionHeader';
 import { Reveal } from './Reveal';
@@ -66,7 +66,7 @@ export function PersonalInformationSection() {
         <SectionHeader
           eyebrow="Personal Profile"
           title="Personal Information"
-          description="Core personal details, family background, and direct contact number."
+          description="Core personal details and family background."
         />
 
         <div className="grid lg:grid-cols-12 gap-6 items-start">
@@ -90,8 +90,8 @@ export function PersonalInformationSection() {
             </article>
           </Reveal>
 
-          {/* Right Column: Family Background + Contact Number */}
-          <div className="lg:col-span-5 space-y-6">
+          {/* Right Column: Family Background */}
+          <div className="lg:col-span-5">
             <Reveal variant="fade-up" delay={120}>
               <article className="navy-card navy-card-interactive rounded-3xl p-6 sm:p-8">
                 <div className="flex items-center gap-3 pb-4 mb-2 border-b border-[var(--border-subtle)]">
@@ -107,27 +107,6 @@ export function PersonalInformationSection() {
                   {familyRows.map((row) => (
                     <InfoRow key={row.label} label={row.label} value={row.value} />
                   ))}
-                </dl>
-              </article>
-            </Reveal>
-
-            <Reveal variant="fade-up" delay={180}>
-              <article className="navy-card navy-card-interactive rounded-3xl p-6 sm:p-8">
-                <div className="flex items-center gap-3 pb-4 mb-2 border-b border-[var(--border-subtle)]">
-                  <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--accent-deep)] shrink-0">
-                    <Phone className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-                    Contact Information
-                  </h3>
-                </div>
-
-                <dl>
-                  <InfoRow
-                    label="Contact Number"
-                    value={info.contactNumber}
-                    href={`tel:${info.contactNumber}`}
-                  />
                 </dl>
               </article>
             </Reveal>

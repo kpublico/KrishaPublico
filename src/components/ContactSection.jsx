@@ -7,6 +7,7 @@ import {
   Mail,
   MapPin,
   Send,
+  Smartphone,
 } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import { Reveal } from './Reveal';
@@ -150,8 +151,25 @@ export function ContactSection() {
                 </p>
               </div>
 
-              {/* Location & Primary Email Placeholder */}
+              {/* Direct Contact Details */}
               <div className="space-y-3">
+                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#101C2C]/65 border border-[#C7D0DA]/15">
+                  <div className="w-10 h-10 rounded-xl bg-[#8FA8C3]/15 border border-[#8FA8C3]/30 flex items-center justify-center text-[#8FA8C3] shrink-0">
+                    <Smartphone className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-ui text-[11px] uppercase tracking-wider text-[#8FA8C3]">
+                      Mobile Number
+                    </p>
+                    <a
+                      href={`tel:${siteConfig.personalInfo.contactNumber}`}
+                      className="text-sm font-semibold text-[#F4F6F8] hover:text-[#8FA8C3] transition-colors"
+                    >
+                      {siteConfig.personalInfo.contactNumber}
+                    </a>
+                  </div>
+                </div>
+
                 <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#101C2C]/65 border border-[#C7D0DA]/15">
                   <div className="w-10 h-10 rounded-xl bg-[#8FA8C3]/15 border border-[#8FA8C3]/30 flex items-center justify-center text-[#8FA8C3] shrink-0">
                     <Mail className="w-4 h-4" />
