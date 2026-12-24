@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Component, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
@@ -25,7 +25,56 @@ const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2.5;
 const ZOOM_STEP = 0.2;
 
-export function CvPreviewModal({ open, onClose }) {
+class ModalErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps) {
+    if (!prevProps.open && this.props.open && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (this.state.hasError && this.props.open) {
+      return (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#101C2C]/80 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={this.props.onClose}
+        >
+          <div
+            className="max-w-md w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--border-subtle)] p-6 text-center space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <AlertCircle className="w-8 h-8 mx-auto text-[var(--steel-blue)]" />
+            <p className="text-sm text-[var(--text-secondary)]">
+              The CV preview encountered an unexpected error. Please close and try again, or use
+              Download CV.
+            </p>
+            <button
+              type="button"
+              onClick={this.props.onClose}
+              className="btn-steel px-5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Close Preview
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function CvPreviewModalInner({ open, onClose }) {
   const [pdfDoc, setPdfDoc] = useState(null);
   const [blobUrl, setBlobUrl] = useState('');
   const [numPages, setNumPages] = useState(0);
@@ -41,7 +90,6 @@ export function CvPreviewModal({ open, onClose }) {
   const canvasRef = useRef(null);
   const textLayerRef = useRef(null);
   const renderTaskRef = useRef(null);
-
   const scrollYRef = useRef(0);
 
   const handleClose = useCallback(
@@ -58,20 +106,26 @@ export function CvPreviewModal({ open, onClose }) {
   // Lock page scroll only while open, restoring exact scroll position on close
   useEffect(() => {
     if (!open) return undefined;
-    scrollYRef.current = window.scrollY;
-    const originalBodyOverflow = document.body.style.overflow;
-    const originalHtmlOverflow = document.documentElement.style.overflow;
+    scrollYRef.current = window.scrollY || 0;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
     return () => {
-      document.body.style.overflow = originalBodyOverflow || '';
-      document.documentElement.style.overflow = originalHtmlOverflow || '';
-      window.scrollTo({ top: scrollYRef.current, behavior: 'instant' });
+      document.body.style.overflow = prevBodyOverflow || '';
+      document.documentElement.style.overflow = prevHtmlOverflow || '';
+      try {
+        if (Math.abs((window.scrollY || 0) - scrollYRef.current) > 1) {
+          window.scrollTo({ top: scrollYRef.current, behavior: 'auto' });
+        }
+      } catch {
+        // Ignore scroll restoration error on older browsers
+      }
     };
   }, [open]);
 
-  // Generate the PDF once per open (reused for BOTH preview & download)
+  // Generate PDF once per open (reused for BOTH preview & download)
   useEffect(() => {
     if (!open) return undefined;
     let active = true;
@@ -80,6 +134,7 @@ export function CvPreviewModal({ open, onClose }) {
 
     setLoading(true);
     setError('');
+    setBlobUrl('');
     setPdfDoc(null);
     setNumPages(0);
     setCurrentPage(1);
@@ -88,7 +143,11 @@ export function CvPreviewModal({ open, onClose }) {
     createCvArtifact()
       .then(async (artifact) => {
         if (!active) {
-          URL.revokeObjectURL(artifact.blobUrl);
+          try {
+            URL.revokeObjectURL(artifact.blobUrl);
+          } catch {
+            // ignore
+          }
           return;
         }
         createdUrl = artifact.blobUrl;
@@ -99,7 +158,11 @@ export function CvPreviewModal({ open, onClose }) {
         });
         const pdf = await loadingTask.promise;
         if (!active) {
-          pdf.destroy();
+          try {
+            Promise.resolve(pdf.destroy()).catch(() => {});
+          } catch {
+            // ignore
+          }
           return;
         }
         loadedPdf = pdf;
@@ -119,26 +182,36 @@ export function CvPreviewModal({ open, onClose }) {
 
     return () => {
       active = false;
-      if (renderTaskRef.current) {
-        try {
+      try {
+        if (renderTaskRef.current) {
           renderTaskRef.current.cancel();
+          renderTaskRef.current = null;
+        }
+      } catch {
+        // ignore
+      }
+      if (loadedPdf) {
+        try {
+          Promise.resolve(loadedPdf.destroy()).catch(() => {});
         } catch {
           // ignore
         }
-        renderTaskRef.current = null;
       }
-      if (loadedPdf) loadedPdf.destroy();
-      if (createdUrl) URL.revokeObjectURL(createdUrl);
-      setBlobUrl('');
-      setPdfDoc(null);
+      if (createdUrl) {
+        try {
+          URL.revokeObjectURL(createdUrl);
+        } catch {
+          // ignore
+        }
+      }
     };
   }, [open, retryKey]);
 
   // Compute responsive fit scale
-  const computeScale = useCallback(
-    async (pdf, pageNum, mode) => {
-      const container = viewportRef.current;
-      if (!container || !pdf) return 1;
+  const computeScale = useCallback(async (pdf, pageNum, mode) => {
+    const container = viewportRef.current;
+    if (!container || !pdf || pdf.destroyed) return null;
+    try {
       const page = await pdf.getPage(pageNum);
       const baseViewport = page.getViewport({ scale: 1 });
       const paddingX = window.innerWidth < 640 ? 20 : 48;
@@ -154,14 +227,15 @@ export function CvPreviewModal({ open, onClose }) {
         const sH = availH / baseViewport.height;
         return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(sW, sH)));
       }
+    } catch {
       return null;
-    },
-    []
-  );
+    }
+    return null;
+  }, []);
 
   // Apply fitMode when container resizes or page/pdf changes
   useEffect(() => {
-    if (!open || !pdfDoc || fitMode === 'manual') return undefined;
+    if (!open || !pdfDoc || pdfDoc.destroyed || fitMode === 'manual') return undefined;
     let active = true;
 
     const applyFit = async () => {
@@ -182,29 +256,31 @@ export function CvPreviewModal({ open, onClose }) {
 
   // Render active page to HiDPI canvas + selectable text layer
   useEffect(() => {
-    if (!open || !pdfDoc || !canvasRef.current) return undefined;
+    if (!open || !pdfDoc || pdfDoc.destroyed || !canvasRef.current) return undefined;
     let cancelled = false;
 
     const renderPage = async () => {
-      if (renderTaskRef.current) {
-        try {
+      try {
+        if (renderTaskRef.current) {
           renderTaskRef.current.cancel();
-        } catch {
-          // ignore
+          renderTaskRef.current = null;
         }
-        renderTaskRef.current = null;
+      } catch {
+        // ignore
       }
 
       setRendering(true);
       try {
+        if (pdfDoc.destroyed) return;
         const page = await pdfDoc.getPage(currentPage);
-        if (cancelled) return;
+        if (cancelled || pdfDoc.destroyed) return;
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const cssViewport = page.getViewport({ scale: zoom });
         const canvas = canvasRef.current;
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
+        if (!ctx) return;
 
         canvas.width = Math.floor(cssViewport.width * dpr);
         canvas.height = Math.floor(cssViewport.height * dpr);
@@ -220,7 +296,7 @@ export function CvPreviewModal({ open, onClose }) {
         const task = page.render(renderContext);
         renderTaskRef.current = task;
         await task.promise;
-        if (cancelled) return;
+        if (cancelled || pdfDoc.destroyed) return;
 
         // Render selectable text layer aligned on top of the canvas
         const textLayerEl = textLayerRef.current;
@@ -230,7 +306,7 @@ export function CvPreviewModal({ open, onClose }) {
           textLayerEl.style.height = `${cssViewport.height}px`;
           try {
             const textContent = await page.getTextContent();
-            if (cancelled) return;
+            if (cancelled || pdfDoc.destroyed) return;
             const textLayer = new pdfjsLib.TextLayer({
               textContentSource: textContent,
               container: textLayerEl,
@@ -253,12 +329,13 @@ export function CvPreviewModal({ open, onClose }) {
     renderPage();
     return () => {
       cancelled = true;
-      if (renderTaskRef.current) {
-        try {
+      try {
+        if (renderTaskRef.current) {
           renderTaskRef.current.cancel();
-        } catch {
-          // ignore
+          renderTaskRef.current = null;
         }
+      } catch {
+        // ignore
       }
     };
   }, [open, pdfDoc, currentPage, zoom]);
@@ -293,7 +370,7 @@ export function CvPreviewModal({ open, onClose }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, handleClose, currentPage, numPages]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
   const handleZoomIn = () => {
     setFitMode('manual');
@@ -307,7 +384,7 @@ export function CvPreviewModal({ open, onClose }) {
 
   const handleFitPage = async () => {
     setFitMode('page');
-    if (pdfDoc) {
+    if (pdfDoc && !pdfDoc.destroyed) {
       const s = await computeScale(pdfDoc, currentPage, 'page');
       if (s) setZoom(Number(s.toFixed(2)));
     }
@@ -315,7 +392,7 @@ export function CvPreviewModal({ open, onClose }) {
 
   const handleFitWidth = async () => {
     setFitMode('width');
-    if (pdfDoc) {
+    if (pdfDoc && !pdfDoc.destroyed) {
       const s = await computeScale(pdfDoc, currentPage, 'width');
       if (s) setZoom(Number(s.toFixed(2)));
     }
@@ -528,5 +605,13 @@ export function CvPreviewModal({ open, onClose }) {
       </div>
     </div>,
     document.body
+  );
+}
+
+export function CvPreviewModal(props) {
+  return (
+    <ModalErrorBoundary open={props.open} onClose={props.onClose}>
+      <CvPreviewModalInner {...props} />
+    </ModalErrorBoundary>
   );
 }
