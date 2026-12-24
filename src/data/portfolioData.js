@@ -14,7 +14,7 @@ export const siteConfig = {
     personalTagline: 'Technology with Purpose. Innovation with Impact.',
     heroQuote: 'Technology with Purpose. Innovation with Impact.',
     heroIntro:
-      'IT professional, software developer, part-time college faculty member at Cagayan State University – Aparri, researcher, and Master of Science in Information Technology student dedicated to crafting purposeful systems that elevate communities and learning.',
+      'An IT professional, software developer, Part-Time Faculty Member at Cagayan State University – Aparri, researcher, and Master of Science in Information Technology student dedicated to building purposeful systems that support communities and enhance learning.',
     // Place your actual portrait at: public/images/profile.jpg
     // Then update profileImage below to '/images/profile.jpg'
     profileImage: './images/profile.jpg',
@@ -88,8 +88,8 @@ export const siteConfig = {
 
   about: {
     paragraphs: [
-      'I am Krisha Arellano Publico, an Information Technology graduate majoring in Programming from Cagayan State University – Aparri. I am currently a part-time faculty member at the College of Information and Computing Sciences and pursuing a Master of Science in Information Technology.',
-      'I am passionate about programming, software development, database management, research, and educational technology. I enjoy developing practical digital solutions that address real-world problems and contribute to technological innovation.',
+      'I am Krisha Arellano Publico, a graduate of Bachelor of Science in Information Technology, major in Programming, from Cagayan State University – Aparri. I currently serve as a Part-Time Faculty Member at the College of Information and Computing Sciences while pursuing a Master of Science in Information Technology.',
+      'I am passionate about programming, software development, database management, research, and educational technology. I enjoy building practical digital solutions that address real-world challenges and contribute to meaningful innovation.',
     ],
     highlights: [
       {
@@ -97,14 +97,14 @@ export const siteConfig = {
         eyebrow: 'Educational Background',
         title: 'BSIT Programming & MSIT Studies',
         description:
-          'Graduated Magna Cum Laude and Batch Valedictorian in BSIT (Major in Programming) at CSU – Aparri, now advancing graduate expertise through the Master of Science in Information Technology.',
+          'Graduated Magna Cum Laude and Batch Valedictorian with a Bachelor of Science in Information Technology, major in Programming, from Cagayan State University – Aparri. Currently advancing my expertise through a Master of Science in Information Technology.',
       },
       {
         id: 'professional',
         eyebrow: 'Professional Background',
-        title: 'College IT Educator & Developer',
+        title: 'IT Educator & Developer',
         description:
-          'Serving as a Part-Time Faculty Member at the College of Information and Computing Sciences while designing full-stack web and mobile platforms for real community challenges.',
+          'Serving as a Part-Time Faculty Member at the College of Information and Computing Sciences while designing full-stack web and mobile platforms for real-world community needs.',
       },
       {
         id: 'interests',
@@ -140,14 +140,13 @@ export const siteConfig = {
     },
     {
       id: 'bsit',
-      degree: 'Bachelor of Science in Information Technology',
-      major: 'Major in Programming',
+      degree: 'Bachelor of Science in Information Technology, major in Programming',
       status: 'Graduated May 2026',
       institution: 'Cagayan State University – Aparri',
       period: 'May 2026',
       isCurrent: false,
       summary:
-        'Completed intensive undergraduate training in software engineering, database systems, mobile and web application development, and academic research.',
+        'Completed comprehensive undergraduate training in software engineering, database systems, mobile and web application development, and academic research.',
       highlights: [
         'Magna Cum Laude Graduate',
         'Batch Valedictorian',
@@ -379,7 +378,7 @@ export const siteConfig = {
       id: 'magna',
       title: 'Magna Cum Laude Graduate',
       category: 'Academic Distinction',
-      detail: 'BS in Information Technology, Major in Programming — CSU Aparri',
+      detail: 'Bachelor of Science in Information Technology, major in Programming — CSU Aparri',
       icon: 'GraduationCap',
       featured: true,
     },
