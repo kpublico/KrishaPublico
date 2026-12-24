@@ -1,13 +1,31 @@
 import React, { useState } from 'react';
-import { ArrowRight, Download, Eye, MapPin } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Download, Eye, Loader2, MapPin } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import { SocialIcon } from './SocialIcons';
 import { useParallax } from '../hooks/useParallax';
 import { ProfileSlideshow } from './ProfileSlideshow';
 import { CvPreviewModal } from './CvPreviewModal';
+import { downloadGeneratedCv } from '../utils/generateCvPdf';
 
 export function Hero() {
   const [cvPreviewOpen, setCvPreviewOpen] = useState(false);
+  const [cvDownloading, setCvDownloading] = useState(false);
+  const [cvStatus, setCvStatus] = useState(null); // { type: 'success'|'error', text: string }
+
+  const handleDownloadCv = async () => {
+    setCvDownloading(true);
+    setCvStatus(null);
+    try {
+      await downloadGeneratedCv();
+      setCvStatus({ type: 'success', text: 'Downloaded Krisha_Publico_CV.pdf' });
+      setTimeout(() => setCvStatus(null), 3500);
+    } catch {
+      setCvStatus({ type: 'error', text: 'Could not generate CV PDF. Please try again.' });
+      setTimeout(() => setCvStatus(null), 4000);
+    } finally {
+      setCvDownloading(false);
+    }
+  };
   const gridParallaxRef = useParallax(0.06, 22);
   const geoParallaxRef = useParallax(-0.1, 28);
   const frameBackParallaxRef = useParallax(0.09, 24);
@@ -89,15 +107,30 @@ export function Hero() {
                 <span>Preview CV</span>
               </button>
 
-              <a
-                href={siteConfig.brand.cvPath}
-                download={siteConfig.brand.cvDownloadName}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-ui navy-card navy-card-interactive text-[var(--text-primary)] font-semibold text-sm w-full sm:w-auto"
+              <button
+                type="button"
+                onClick={handleDownloadCv}
+                disabled={cvDownloading}
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-ui navy-card navy-card-interactive text-[var(--text-primary)] font-semibold text-sm w-full sm:w-auto cursor-pointer disabled:opacity-60"
               >
-                <Download className="w-4 h-4 text-[var(--accent-deep)]" />
-                <span>Download My CV</span>
-              </a>
+                {cvDownloading ? (
+                  <Loader2 className="w-4 h-4 text-[var(--accent-deep)] animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4 text-[var(--accent-deep)]" />
+                )}
+                <span>{cvDownloading ? 'Generating PDF...' : 'Download My CV'}</span>
+              </button>
             </div>
+
+            {cvStatus && (
+              <p
+                role="status"
+                className="inline-flex items-center gap-2 text-xs font-ui font-medium px-3.5 py-2 rounded-xl bg-[#101C2C] text-[#F4F6F8] border border-[#8FA8C3]/35"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#8FA8C3]" />
+                <span>{cvStatus.text}</span>
+              </p>
+            )}
 
             {/* Social Links & Location Meta */}
             <div className="hero-enter hero-enter-delay-4 pt-4 flex flex-wrap items-center gap-5">

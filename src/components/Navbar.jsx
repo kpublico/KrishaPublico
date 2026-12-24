@@ -1,10 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, Moon, Sun, X, Download } from 'lucide-react';
+import { Menu, Moon, Sun, X, Download, Loader2 } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
+import { downloadGeneratedCv } from '../utils/generateCvPdf';
 
 export function Navbar({ activeSection, theme, toggleTheme }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [cvBusy, setCvBusy] = useState(false);
+
+  const handleCvClick = async () => {
+    setMobileOpen(false);
+    setCvBusy(true);
+    try {
+      await downloadGeneratedCv();
+    } catch {
+      // handled silently in header button
+    } finally {
+      setCvBusy(false);
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -73,14 +87,19 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
 
           {/* Right Controls */}
           <div className="flex items-center gap-2">
-            <a
-              href={siteConfig.brand.cvPath}
-              download={siteConfig.brand.cvDownloadName}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-ui text-xs font-semibold tracking-wide border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] hover:bg-[var(--accent-soft)] transition-all"
+            <button
+              type="button"
+              onClick={handleCvClick}
+              disabled={cvBusy}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-ui text-xs font-semibold tracking-wide border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] hover:bg-[var(--accent-soft)] transition-all cursor-pointer disabled:opacity-60"
             >
-              <Download className="w-3.5 h-3.5 text-[var(--accent-deep)]" />
-              <span>CV</span>
-            </a>
+              {cvBusy ? (
+                <Loader2 className="w-3.5 h-3.5 text-[var(--accent-deep)] animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5 text-[var(--accent-deep)]" />
+              )}
+              <span>{cvBusy ? '...' : 'CV'}</span>
+            </button>
 
             <button
               type="button"
@@ -143,15 +162,15 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
               <span className="font-ui text-[11px] text-[var(--text-muted)]">
                 {siteConfig.brand.personalTagline}
               </span>
-              <a
-                href={siteConfig.brand.cvPath}
-                download={siteConfig.brand.cvDownloadName}
-                onClick={handleNavClick}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold btn-steel"
+              <button
+                type="button"
+                onClick={handleCvClick}
+                disabled={cvBusy}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold btn-steel cursor-pointer disabled:opacity-60"
               >
                 <Download className="w-3.5 h-3.5" />
-                Download CV
-              </a>
+                {cvBusy ? 'Generating...' : 'Download CV'}
+              </button>
             </div>
           </div>
         </div>
