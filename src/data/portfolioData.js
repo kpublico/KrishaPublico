@@ -612,5 +612,49 @@ export const siteConfig = {
         'Certificate of Participation for attending the Industry–Academe Congress on Technologies for Smart City (i-ACT4SmartCity) × IDEATECH Challenge 2024 in Cauayan City, Isabela.',
       image: './images/certificates/iact4smartcity-ideatech-2024.jpg',
     },
+    {
+      id: 'ai-ready-asean-completion',
+      title: 'AI Ready ASEAN – 12-Hour AI Learning Modules',
+      category: 'Professional Certifications',
+      issuer: 'ASEAN Foundation (with Google.org)',
+      date: 'March 4, 2026',
+      year: 2026,
+      description:
+        'Certificate of Completion for finishing all chapters of the 12-hour AI learning modules on AIClassASEAN.org, building future-ready skills in artificial intelligence.',
+      image: './images/certificates/ai-ready-asean-completion-2026.jpg',
+    },
+    {
+      id: 'ai-ready-asean-hour-of-code',
+      title: 'AI Ready ASEAN – Hour of Code Session',
+      category: 'Professional Certifications',
+      issuer: 'ASEAN Foundation & SmartCT (with Google.org)',
+      date: 'December 6, 2025',
+      year: 2025,
+      description:
+        'Certificate of Participation for completing the Hour of Code session under the AI Ready ASEAN Implementation in the Philippines.',
+      image: './images/certificates/ai-ready-asean-hour-of-code-2025.jpg',
+    },
+    {
+      id: 'regional-ite-convention-2025',
+      title: 'Regional ITE Convention 2025',
+      category: 'Seminars & Conferences',
+      issuer: 'St. Paul University Philippines – SITE',
+      date: 'March 28, 2025',
+      year: 2025,
+      description:
+        'Certificate of Participation for the Regional ITE Convention 2025 themed "Innovate, Transform, Sustain: Shaping a Smarter World" held on March 26–28, 2025 in Tuguegarao City.',
+      image: './images/certificates/regional-ite-convention-2025.jpg',
+    },
+    {
+      id: 'futures-thinking-conference-2023',
+      title: '3rd International Conference on Futures Thinking',
+      category: 'Seminars & Conferences',
+      issuer: 'CSU, UTM, UiTM, UNITAR & UMSU',
+      date: 'December 22, 2023',
+      year: 2023,
+      description:
+        'Certificate of Participation for attending the 3rd International Conference on Futures Thinking Towards Sustainable Development Goals held at Cagayan State University, Tuguegarao City.',
+      image: './images/certificates/futures-thinking-conference-2023.jpg',
+    },
   ],
 };
