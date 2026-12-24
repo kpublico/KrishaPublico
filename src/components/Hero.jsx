@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ArrowRight, CheckCircle2, Download, Eye, Loader2, MapPin } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import { SocialIcon } from './SocialIcons';
@@ -9,6 +9,7 @@ import { downloadGeneratedCv } from '../utils/generateCvPdf';
 
 export function Hero() {
   const [cvPreviewOpen, setCvPreviewOpen] = useState(false);
+  const handleCloseCvPreview = useCallback(() => setCvPreviewOpen(false), []);
   const [cvDownloading, setCvDownloading] = useState(false);
   const [cvStatus, setCvStatus] = useState(null); // { type: 'success'|'error', text: string }
   const [slideCaption, setSlideCaption] = useState('Dreams into Reality.');
@@ -193,7 +194,7 @@ export function Hero() {
         </div>
       </div>
 
-      <CvPreviewModal open={cvPreviewOpen} onClose={() => setCvPreviewOpen(false)} />
+      <CvPreviewModal open={cvPreviewOpen} onClose={handleCloseCvPreview} />
     </section>
   );
 }

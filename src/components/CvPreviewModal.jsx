@@ -41,12 +41,32 @@ export function CvPreviewModal({ open, onClose }) {
   const textLayerRef = useRef(null);
   const renderTaskRef = useRef(null);
 
+  const scrollYRef = useRef(0);
+
+  const handleClose = useCallback(
+    (e) => {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      onClose();
+    },
+    [onClose]
+  );
+
   // Generate the PDF once per open (reused for BOTH preview & download)
   useEffect(() => {
     if (!open) return undefined;
     let active = true;
     let createdUrl = '';
     let loadedPdf = null;
+
+    // Remember exact scroll position before locking scroll
+    scrollYRef.current = window.scrollY;
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
 
     setLoading(true);
     setError('');
@@ -87,12 +107,11 @@ export function CvPreviewModal({ open, onClose }) {
         if (active) setLoading(false);
       });
 
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     return () => {
       active = false;
-      document.body.style.overflow = originalOverflow;
+      document.body.style.overflow = originalBodyOverflow || '';
+      document.documentElement.style.overflow = originalHtmlOverflow || '';
+      window.scrollTo({ top: scrollYRef.current, behavior: 'instant' });
       if (renderTaskRef.current) {
         try {
           renderTaskRef.current.cancel();
@@ -241,7 +260,11 @@ export function CvPreviewModal({ open, onClose }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        handleClose();
+      }
       if (e.key === 'ArrowLeft' && currentPage > 1) {
         setCurrentPage((p) => Math.max(1, p - 1));
       }
@@ -261,7 +284,7 @@ export function CvPreviewModal({ open, onClose }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose, currentPage, numPages]);
+  }, [open, handleClose, currentPage, numPages]);
 
   if (!open) return null;
 
@@ -307,7 +330,7 @@ export function CvPreviewModal({ open, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="cv-modal-title"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="w-full max-w-5xl h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl bg-[var(--surface-card)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
@@ -356,12 +379,12 @@ export function CvPreviewModal({ open, onClose }) {
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               aria-label="Close preview"
               title="Close preview"
-              className="p-2 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--steel-blue)] cursor-pointer"
+              className="relative z-20 p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] cursor-pointer shrink-0"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4 pointer-events-none" />
             </button>
           </div>
         </div>
