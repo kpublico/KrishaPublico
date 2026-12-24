@@ -360,6 +360,15 @@ export async function buildCvPdfDoc() {
   return doc;
 }
 
+export async function createCvArtifact() {
+  const doc = await buildCvPdfDoc();
+  const blob = doc.output('blob');
+  const blobUrl = URL.createObjectURL(blob);
+  const arrayBuffer = await blob.arrayBuffer();
+  const numPages = doc.getNumberOfPages();
+  return { blob, blobUrl, arrayBuffer, numPages };
+}
+
 export async function downloadGeneratedCv() {
   const doc = await buildCvPdfDoc();
   doc.save('Krisha_Publico_CV.pdf');

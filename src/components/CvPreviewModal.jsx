@@ -1,80 +1,320 @@
-import React, { useEffect, useState } from 'react';
-import { Download, ExternalLink, FileText, Loader2, X } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import {
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  FileText,
+  Loader2,
+  Maximize2,
+  MoveHorizontal,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
-import { createCvBlobUrl, downloadGeneratedCv } from '../utils/generateCvPdf';
+import { createCvArtifact } from '../utils/generateCvPdf';
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 2.5;
+const ZOOM_STEP = 0.2;
 
 export function CvPreviewModal({ open, onClose }) {
+  const [pdfDoc, setPdfDoc] = useState(null);
   const [blobUrl, setBlobUrl] = useState('');
+  const [numPages, setNumPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [zoom, setZoom] = useState(1);
+  const [fitMode, setFitMode] = useState('width'); // 'width' | 'page' | 'manual'
   const [loading, setLoading] = useState(false);
-  const [downloading, setDownloading] = useState(false);
+  const [rendering, setRendering] = useState(false);
   const [error, setError] = useState('');
+  const [retryKey, setRetryKey] = useState(0);
 
+  const viewportRef = useRef(null);
+  const canvasRef = useRef(null);
+  const textLayerRef = useRef(null);
+  const renderTaskRef = useRef(null);
+
+  // Generate the PDF once per open (reused for BOTH preview & download)
   useEffect(() => {
     if (!open) return undefined;
     let active = true;
     let createdUrl = '';
+    let loadedPdf = null;
 
     setLoading(true);
     setError('');
-    createCvBlobUrl()
-      .then((url) => {
+    setPdfDoc(null);
+    setNumPages(0);
+    setCurrentPage(1);
+    setFitMode(window.innerWidth < 640 ? 'width' : 'page');
+
+    createCvArtifact()
+      .then(async (artifact) => {
         if (!active) {
-          URL.revokeObjectURL(url);
+          URL.revokeObjectURL(artifact.blobUrl);
           return;
         }
-        createdUrl = url;
-        setBlobUrl(url);
+        createdUrl = artifact.blobUrl;
+        setBlobUrl(artifact.blobUrl);
+
+        const loadingTask = pdfjsLib.getDocument({
+          data: new Uint8Array(artifact.arrayBuffer),
+        });
+        const pdf = await loadingTask.promise;
+        if (!active) {
+          pdf.destroy();
+          return;
+        }
+        loadedPdf = pdf;
+        setPdfDoc(pdf);
+        setNumPages(pdf.numPages);
       })
       .catch(() => {
-        if (active) setError('Could not generate the CV preview. Please try downloading instead.');
+        if (active) {
+          setError(
+            'Unable to generate the CV preview right now. Please try again or use the Download CV button.'
+          );
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
       });
 
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKeyDown);
 
     return () => {
       active = false;
       document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', onKeyDown);
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {
+          // ignore
+        }
+        renderTaskRef.current = null;
+      }
+      if (loadedPdf) loadedPdf.destroy();
       if (createdUrl) URL.revokeObjectURL(createdUrl);
       setBlobUrl('');
+      setPdfDoc(null);
     };
-  }, [open, onClose]);
+  }, [open, retryKey]);
+
+  // Compute responsive fit scale
+  const computeScale = useCallback(
+    async (pdf, pageNum, mode) => {
+      const container = viewportRef.current;
+      if (!container || !pdf) return 1;
+      const page = await pdf.getPage(pageNum);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const paddingX = window.innerWidth < 640 ? 20 : 48;
+      const paddingY = 36;
+      const availW = Math.max(container.clientWidth - paddingX, 240);
+      const availH = Math.max(container.clientHeight - paddingY, 260);
+
+      if (mode === 'width') {
+        return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, availW / baseViewport.width));
+      }
+      if (mode === 'page') {
+        const sW = availW / baseViewport.width;
+        const sH = availH / baseViewport.height;
+        return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(sW, sH)));
+      }
+      return null;
+    },
+    []
+  );
+
+  // Apply fitMode when container resizes or page/pdf changes
+  useEffect(() => {
+    if (!open || !pdfDoc || fitMode === 'manual') return undefined;
+    let active = true;
+
+    const applyFit = async () => {
+      const nextScale = await computeScale(pdfDoc, currentPage, fitMode);
+      if (active && nextScale) {
+        setZoom(Number(nextScale.toFixed(2)));
+      }
+    };
+    applyFit();
+
+    const onResize = () => applyFit();
+    window.addEventListener('resize', onResize);
+    return () => {
+      active = false;
+      window.removeEventListener('resize', onResize);
+    };
+  }, [open, pdfDoc, currentPage, fitMode, computeScale]);
+
+  // Render active page to HiDPI canvas + selectable text layer
+  useEffect(() => {
+    if (!open || !pdfDoc || !canvasRef.current) return undefined;
+    let cancelled = false;
+
+    const renderPage = async () => {
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {
+          // ignore
+        }
+        renderTaskRef.current = null;
+      }
+
+      setRendering(true);
+      try {
+        const page = await pdfDoc.getPage(currentPage);
+        if (cancelled) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cssViewport = page.getViewport({ scale: zoom });
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = Math.floor(cssViewport.width * dpr);
+        canvas.height = Math.floor(cssViewport.height * dpr);
+        canvas.style.width = `${cssViewport.width}px`;
+        canvas.style.height = `${cssViewport.height}px`;
+
+        const renderContext = {
+          canvasContext: ctx,
+          viewport: cssViewport,
+          transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null,
+        };
+
+        const task = page.render(renderContext);
+        renderTaskRef.current = task;
+        await task.promise;
+        if (cancelled) return;
+
+        // Render selectable text layer aligned on top of the canvas
+        const textLayerEl = textLayerRef.current;
+        if (textLayerEl) {
+          textLayerEl.innerHTML = '';
+          textLayerEl.style.width = `${cssViewport.width}px`;
+          textLayerEl.style.height = `${cssViewport.height}px`;
+          try {
+            const textContent = await page.getTextContent();
+            if (cancelled) return;
+            const textLayer = new pdfjsLib.TextLayer({
+              textContentSource: textContent,
+              container: textLayerEl,
+              viewport: cssViewport,
+            });
+            await textLayer.render();
+          } catch {
+            // Text layer enhancement is optional; canvas remains crisp and readable
+          }
+        }
+      } catch (err) {
+        if (err?.name !== 'RenderingCancelledException' && !cancelled) {
+          setError('Could not render this CV page. Please try reloading the preview.');
+        }
+      } finally {
+        if (!cancelled) setRendering(false);
+      }
+    };
+
+    renderPage();
+    return () => {
+      cancelled = true;
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {
+          // ignore
+        }
+      }
+    };
+  }, [open, pdfDoc, currentPage, zoom]);
+
+  // Keyboard shortcuts: Escape, Left/Right arrows, +/- zoom
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft' && currentPage > 1) {
+        setCurrentPage((p) => Math.max(1, p - 1));
+      }
+      if (e.key === 'ArrowRight' && currentPage < numPages) {
+        setCurrentPage((p) => Math.min(numPages, p + 1));
+      }
+      if ((e.key === '+' || e.key === '=') && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        setFitMode('manual');
+        setZoom((z) => Number(Math.min(MAX_ZOOM, z + ZOOM_STEP).toFixed(2)));
+      }
+      if (e.key === '-' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        setFitMode('manual');
+        setZoom((z) => Number(Math.max(MIN_ZOOM, z - ZOOM_STEP).toFixed(2)));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose, currentPage, numPages]);
 
   if (!open) return null;
 
-  const handleDownload = async () => {
-    setDownloading(true);
-    setError('');
-    try {
-      await downloadGeneratedCv();
-    } catch {
-      setError('Failed to download PDF. Please try again.');
-    } finally {
-      setDownloading(false);
+  const handleZoomIn = () => {
+    setFitMode('manual');
+    setZoom((z) => Number(Math.min(MAX_ZOOM, z + ZOOM_STEP).toFixed(2)));
+  };
+
+  const handleZoomOut = () => {
+    setFitMode('manual');
+    setZoom((z) => Number(Math.max(MIN_ZOOM, z - ZOOM_STEP).toFixed(2)));
+  };
+
+  const handleFitPage = async () => {
+    setFitMode('page');
+    if (pdfDoc) {
+      const s = await computeScale(pdfDoc, currentPage, 'page');
+      if (s) setZoom(Number(s.toFixed(2)));
     }
+  };
+
+  const handleFitWidth = async () => {
+    setFitMode('width');
+    if (pdfDoc) {
+      const s = await computeScale(pdfDoc, currentPage, 'width');
+      if (s) setZoom(Number(s.toFixed(2)));
+    }
+  };
+
+  const handleDownloadExact = () => {
+    if (!blobUrl) return;
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = 'Krisha_Publico_CV.pdf';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#101C2C]/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-[#101C2C]/80 backdrop-blur-sm animate-[heroFadeUp_220ms_ease-out]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cv-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl h-[90dvh] flex flex-col rounded-2xl sm:rounded-3xl bg-[var(--surface-card)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
+        className="w-full max-w-5xl h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl bg-[var(--surface-card)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[var(--border-subtle)] shrink-0">
+        {/* Modal Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[var(--border-subtle)] shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--accent-deep)] shrink-0">
               <FileText className="w-4 h-4" />
@@ -82,12 +322,12 @@ export function CvPreviewModal({ open, onClose }) {
             <div className="min-w-0">
               <h3
                 id="cv-modal-title"
-                className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)] truncate"
+                className="font-display text-sm sm:text-base font-bold text-[var(--text-primary)] truncate"
               >
                 Curriculum Vitae — {siteConfig.brand.fullName}
               </h3>
               <p className="text-[11px] font-ui text-[var(--text-muted)]">
-                Live A4 PDF generated from your latest portfolio
+                A4 PDF · Same document used for Preview and Download
               </p>
             </div>
           </div>
@@ -98,6 +338,7 @@ export function CvPreviewModal({ open, onClose }) {
                 href={blobUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                title="Open in browser PDF reader"
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--steel-blue)]"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -106,43 +347,153 @@ export function CvPreviewModal({ open, onClose }) {
             )}
             <button
               type="button"
-              onClick={handleDownload}
-              disabled={downloading}
-              className="btn-steel inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-60"
+              onClick={handleDownloadExact}
+              disabled={!blobUrl || loading}
+              className="btn-steel inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
-              {downloading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Download className="w-3.5 h-3.5" />
-              )}
-              <span>{downloading ? 'Generating...' : 'Download PDF'}</span>
+              <Download className="w-3.5 h-3.5" />
+              <span>Download CV</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close resume preview"
-              className="p-2 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              aria-label="Close preview"
+              title="Close preview"
+              className="p-2 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--steel-blue)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 bg-[#1C3048]/10 overflow-hidden flex items-center justify-center">
+        {/* Viewer Controls Toolbar */}
+        {!loading && !error && numPages > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-[var(--bg-secondary)] border-b border-[var(--border-subtle)] shrink-0">
+            {/* Page Navigation */}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage <= 1}
+                aria-label="Previous page"
+                title="Previous page"
+                className="p-1.5 sm:p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span
+                aria-live="polite"
+                className="px-2.5 py-1 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)] text-xs font-ui font-semibold text-[var(--text-primary)] whitespace-nowrap"
+              >
+                Page {currentPage} of {numPages}
+              </span>
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
+                disabled={currentPage >= numPages}
+                aria-label="Next page"
+                title="Next page"
+                className="p-1.5 sm:p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Zoom & Fit Controls */}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleZoomOut}
+                disabled={zoom <= MIN_ZOOM}
+                aria-label="Zoom out"
+                title="Zoom out"
+                className="p-1.5 sm:p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] disabled:opacity-40 cursor-pointer"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </button>
+              <span className="min-w-[3.25rem] text-center text-xs font-ui font-semibold text-[var(--text-secondary)]">
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={handleZoomIn}
+                disabled={zoom >= MAX_ZOOM}
+                aria-label="Zoom in"
+                title="Zoom in"
+                className="p-1.5 sm:p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] disabled:opacity-40 cursor-pointer"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
+
+              <div className="h-5 w-px bg-[var(--border-subtle)] mx-0.5 hidden sm:block" />
+
+              <button
+                type="button"
+                onClick={handleFitPage}
+                title="Fit to page"
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-ui font-semibold transition-colors cursor-pointer ${
+                  fitMode === 'page'
+                    ? 'btn-steel border-transparent'
+                    : 'border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)]'
+                }`}
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Fit Page</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleFitWidth}
+                title="Fit to width"
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-ui font-semibold transition-colors cursor-pointer ${
+                  fitMode === 'width'
+                    ? 'btn-steel border-transparent'
+                    : 'border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)]'
+                }`}
+              >
+                <MoveHorizontal className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Fit Width</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* PDF Canvas Viewport */}
+        <div
+          ref={viewportRef}
+          className="flex-1 overflow-auto bg-[#1C3048]/12 dark:bg-[#0B1420] p-3 sm:p-6 flex justify-center items-start"
+        >
           {loading ? (
-            <div className="flex flex-col items-center gap-2.5 text-sm text-[var(--text-secondary)]">
-              <Loader2 className="w-6 h-6 animate-spin text-[var(--steel-blue)]" />
+            <div className="my-auto flex flex-col items-center gap-3 text-sm text-[var(--text-secondary)]">
+              <Loader2 className="w-7 h-7 animate-spin text-[var(--steel-blue)]" />
               <span>Preparing your A4 Curriculum Vitae...</span>
             </div>
           ) : error ? (
-            <div className="p-6 text-center text-sm text-[var(--text-secondary)]">{error}</div>
-          ) : blobUrl ? (
-            <iframe
-              src={blobUrl}
-              title="Resume Preview — Krisha Arellano Publico"
-              className="w-full h-full border-0"
-            />
-          ) : null}
+            <div className="my-auto max-w-md rounded-2xl navy-card p-6 text-center space-y-3">
+              <AlertCircle className="w-8 h-8 mx-auto text-[var(--steel-blue)]" />
+              <p className="text-sm text-[var(--text-secondary)]">{error}</p>
+              <button
+                type="button"
+                onClick={() => setRetryKey((k) => k + 1)}
+                className="btn-steel px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+              >
+                Try Again
+              </button>
+            </div>
+          ) : (
+            <div className="relative shadow-2xl rounded-sm bg-white mx-auto overflow-hidden">
+              <canvas ref={canvasRef} className="block" />
+              <div
+                ref={textLayerRef}
+                className="pdf-text-layer absolute inset-0 overflow-hidden opacity-25 select-text pointer-events-auto leading-none"
+              />
+              {rendering && (
+                <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#101C2C]/80 text-[#F4F6F8] text-[10px] font-ui flex items-center gap-1.5">
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  Rendering...
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
