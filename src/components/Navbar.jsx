@@ -42,28 +42,31 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
-        scrolled ? 'navy-nav py-3' : 'bg-[var(--bg-primary)]/90 py-4 border-b border-transparent'
+      className={`site-header fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
+        scrolled ? 'site-header--scrolled py-2' : 'py-2.5 sm:py-3'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
-          {/* Brand Logo: Original KP Monogram */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8">
+        <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+          {/* Brand Logo: Compact KP Monogram */}
           <a
             href="#home"
             onClick={handleNavClick}
-            className="group flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--steel-blue)] rounded-xl shrink-0"
-            aria-label="KP — Krisha Arellano Publico Home"
+            className="group flex items-center gap-1.5 py-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--steel-blue)] rounded-lg shrink-0"
+            aria-label="KAP — Krisha Arellano Publico Home"
           >
-            <BrandLogo variant="icon" tone="auto" size={38} />
-            <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)] hidden sm:inline">
+            <BrandLogo variant="icon" tone="auto" size={28} />
+            <span className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[var(--text-primary)] leading-none">
               {siteConfig.brand.monogram}
               <span className="text-[var(--steel-blue)]">.</span>
             </span>
           </a>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-0.5">
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden xl:flex items-center gap-0.5 min-w-0"
+          >
             {siteConfig.navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -71,7 +74,7 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
                   key={link.id}
                   href={`#${link.id}`}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`nav-link-underline relative px-3 py-1.5 rounded-lg font-ui text-sm font-medium transition-colors duration-200 ${
+                  className={`nav-link-underline relative px-2.5 py-1.5 rounded-lg font-ui text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${
                     isActive
                       ? 'text-[var(--text-primary)] bg-[var(--accent-soft)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
@@ -84,12 +87,12 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={handleCvClick}
               disabled={cvBusy}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-ui text-xs font-semibold tracking-wide border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] hover:bg-[var(--accent-soft)] transition-all cursor-pointer disabled:opacity-60"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-ui text-xs font-semibold tracking-wide border border-[var(--border-subtle)] bg-[var(--surface-card)]/90 text-[var(--text-primary)] hover:border-[var(--steel-blue)] hover:bg-[var(--accent-soft)] transition-all cursor-pointer disabled:opacity-60 whitespace-nowrap"
             >
               {cvBusy ? (
                 <Loader2 className="w-3.5 h-3.5 text-[var(--accent-deep)] animate-spin" />
@@ -104,7 +107,7 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
               title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] transition-all cursor-pointer"
+              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]/90 text-[var(--text-primary)] hover:border-[var(--steel-blue)] transition-all cursor-pointer"
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[var(--steel-blue)]" />
@@ -120,9 +123,9 @@ export function Navbar({ activeSection, theme, toggleTheme }) {
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation"
-              className="xl:hidden p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--steel-blue)] transition-all cursor-pointer"
+              className="xl:hidden p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]/90 text-[var(--text-primary)] hover:border-[var(--steel-blue)] transition-all cursor-pointer"
             >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
             </button>
           </div>
         </div>

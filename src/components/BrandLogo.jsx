@@ -42,7 +42,7 @@ export function BrandLogo({ variant = 'icon', tone = 'auto', size = 40, classNam
       <path
         d="M55.2 15.8 L35.2 38.4 L55.4 64.2 V85.8"
         stroke={strokeColor}
-        strokeWidth="2.9"
+        strokeWidth="3.2"
         strokeLinecap="butt"
         strokeLinejoin="miter"
         fill="none"
@@ -51,7 +51,7 @@ export function BrandLogo({ variant = 'icon', tone = 'auto', size = 40, classNam
       <path
         d="M49.2 81.2 V46.8 C49.2 35.8 57.8 30.8 66.2 32.8 C74.8 34.8 78.6 43.2 76.2 51.8 C74.8 56.8 71.8 60.2 68.4 62.6"
         stroke={strokeColor}
-        strokeWidth="2.9"
+        strokeWidth="3.2"
         strokeLinecap="butt"
         strokeLinejoin="round"
         fill="none"
