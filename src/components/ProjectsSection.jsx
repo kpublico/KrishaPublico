@@ -69,7 +69,7 @@ function ProjectCard({
 
   return (
     <Reveal variant="scale-in" delay={(idx % 4) * 110}>
-      <article className="group h-full navy-card navy-card-interactive rounded-3xl overflow-hidden flex flex-col">
+      <article className="group h-full min-w-0 navy-card navy-card-interactive rounded-3xl overflow-hidden flex flex-col">
         {/* Project Visual Preview with subtle parallax */}
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#101C2C] border-b border-[var(--border-subtle)]">
           <div ref={imgParallaxRef} className="w-full h-full will-change-transform">

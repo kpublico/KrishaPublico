@@ -243,7 +243,7 @@ export function ActivityFormModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 z-20 flex items-start justify-between gap-4 px-6 sm:px-8 py-5 bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
+        <div className="sticky top-0 z-20 flex items-start justify-between gap-3 px-4 sm:px-8 py-4 sm:py-5 bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
           <div>
             <p className="font-ui text-[11px] uppercase tracking-[0.2em] text-[var(--accent-deep)] font-semibold">
               Admin Management Panel
@@ -265,7 +265,7 @@ export function ActivityFormModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-8 space-y-4 sm:space-y-5">
           {error && (
             <div className="flex items-start gap-2.5 p-4 rounded-2xl bg-[var(--accent-soft)] border border-[var(--steel-blue)] text-sm text-[var(--text-primary)]">
               <AlertCircle className="w-4 h-4 text-[var(--deep-slate)] shrink-0 mt-0.5" />
@@ -609,7 +609,7 @@ export function ActivityFormModal({
           </div>
 
           {/* Submit */}
-          <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={onClose}

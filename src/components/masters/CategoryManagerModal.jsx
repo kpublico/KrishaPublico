@@ -104,7 +104,7 @@ export function CategoryManagerModal({ open, categories, onClose, onChanged }) {
         className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[var(--surface-card)] border border-[var(--border-subtle)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 px-6 py-5 bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 px-4 sm:px-6 py-4 sm:py-5 bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
           <div>
             <p className="font-ui text-[11px] uppercase tracking-[0.2em] text-[var(--accent-deep)] font-semibold">
               Admin Management
@@ -126,7 +126,7 @@ export function CategoryManagerModal({ open, categories, onClose, onChanged }) {
           </button>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
           {error && (
             <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[var(--accent-soft)] border border-[var(--steel-blue)] text-sm text-[var(--text-primary)]">
               <AlertCircle className="w-4 h-4 text-[var(--deep-slate)] shrink-0 mt-0.5" />

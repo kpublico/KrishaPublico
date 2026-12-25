@@ -145,7 +145,7 @@ export function ContactSection() {
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           {/* Left Contact Information & Social Placeholders */}
           <Reveal className="lg:col-span-5" delay={60}>
-            <div className="rounded-3xl bg-[#1C3048] border border-[#C7D0DA]/15 p-7 sm:p-8 space-y-6 shadow-xl">
+            <div className="rounded-3xl bg-[#1C3048] border border-[#C7D0DA]/15 p-5 sm:p-8 space-y-6 shadow-xl">
               <div>
                 <h3 className="font-display text-xl font-bold text-[#F4F6F8]">Direct Channels</h3>
                 <p className="text-description mt-1.5 text-sm text-[#C7D0DA]">

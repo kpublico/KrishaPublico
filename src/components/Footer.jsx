@@ -26,10 +26,10 @@ export function Footer() {
             <div className="space-y-3">
               <a
                 href="#home"
-                className="group inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8FA8C3] rounded-xl"
+                className="group inline-flex items-center max-w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8FA8C3] rounded-xl"
                 aria-label="Krisha Publico Home"
               >
-                <BrandLogo variant="full" tone="dark" size={44} />
+                <BrandLogo variant="full" tone="dark" size={38} />
               </a>
               <p className="font-ui text-xs tracking-wide text-[#8FA8C3]">
                 “{siteConfig.brand.heroQuote}”

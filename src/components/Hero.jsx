@@ -36,7 +36,7 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="section-cloud relative min-h-screen flex items-center pt-28 pb-20 lg:pt-32 lg:pb-24 overflow-hidden"
+      className="section-cloud relative min-h-screen flex items-center pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 overflow-hidden"
     >
       {/* Subtle Technology-Inspired Geometric Background with Parallax */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -69,7 +69,7 @@ export function Hero() {
 
             {/* Name & Role */}
             <div className="hero-enter hero-enter-delay-1 space-y-3">
-              <h1 className="font-display text-[clamp(2rem,7.2vw,3.7rem)] font-extrabold tracking-tight text-[var(--text-primary)] leading-[1.08] break-words">
+              <h1 className="font-display text-[clamp(1.85rem,6.8vw,3.7rem)] font-extrabold tracking-tight text-[var(--text-primary)] leading-[1.08] break-words">
                 KRISHA ARELLANO{' '}
                 <span className="text-[var(--deep-slate)] dark:text-[var(--steel-blue)]">
                   PUBLICO

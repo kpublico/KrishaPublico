@@ -78,7 +78,7 @@ export function ActivityDetailModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 z-20 flex items-start justify-between gap-4 px-6 sm:px-8 py-5 bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
+        <div className="sticky top-0 z-20 flex items-start justify-between gap-3 px-4 sm:px-8 py-4 sm:py-5 bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-ui font-semibold uppercase tracking-wider bg-[var(--accent-soft)] text-[var(--accent-deep)] border border-[var(--border-subtle)]">
@@ -108,7 +108,7 @@ export function ActivityDetailModal({
           </button>
         </div>
 
-        <div className="p-6 sm:p-8 space-y-6">
+        <div className="p-4 sm:p-8 space-y-5 sm:space-y-6">
           {/* Meta row */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[var(--text-secondary)]">
             <span className="inline-flex items-center gap-2">
@@ -288,7 +288,7 @@ export function ActivityDetailModal({
                   <iframe
                     src={previewDoc.file_path}
                     title={`PDF Preview: ${previewDoc.file_name}`}
-                    className="w-full h-[420px] sm:h-[520px] bg-white"
+                    className="w-full h-[55dvh] min-h-[260px] max-h-[520px] bg-white"
                   />
                 </div>
               )}

@@ -311,9 +311,9 @@ export function MastersActivitiesSection() {
 
         {/* Filter & Search Toolbar */}
         <div className="navy-card rounded-2xl p-4 sm:p-5 mb-8 space-y-4">
-          <div className="grid md:grid-cols-12 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 sm:gap-3.5">
             {/* Search */}
-            <div className={`${isAdmin ? 'md:col-span-4' : 'md:col-span-5'} relative`}>
+            <div className={`${isAdmin ? 'sm:col-span-2 md:col-span-4' : 'sm:col-span-2 md:col-span-5'} relative`}>
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"

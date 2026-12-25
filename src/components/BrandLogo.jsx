@@ -74,15 +74,15 @@ export function BrandLogo({ variant = 'icon', tone = 'auto', size = 40, classNam
         }}
         aria-hidden="true"
       />
-      <span className="flex flex-col leading-none">
+      <span className="flex flex-col leading-none min-w-0">
         <span
-          className="font-display text-sm sm:text-[15px] font-extrabold tracking-[0.11em] whitespace-nowrap"
+          className="font-display text-xs sm:text-[15px] font-extrabold tracking-[0.09em] sm:tracking-[0.11em]"
           style={{ color: strokeColor }}
         >
           KRISHA PUBLICO
         </span>
         <span
-          className="font-ui text-[9px] font-semibold uppercase tracking-[0.22em] mt-1.5 whitespace-nowrap"
+          className="font-ui text-[8.5px] sm:text-[9px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.22em] mt-1.5"
           style={{ color: subtitleColor }}
         >
           IT Professional · Educator
